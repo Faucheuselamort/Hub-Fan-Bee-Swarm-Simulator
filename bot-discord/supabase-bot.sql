@@ -17,10 +17,15 @@ create table if not exists bot_admins (
   ajoute     timestamptz default now()
 );
 
--- Identifiant Discord du compte connecté au site (connexion « avec Discord »)
+-- Identifiant Discord du compte connecté au site (connexion « avec Discord »).
+-- Il est lu dans auth.identities, rempli par la connexion OAuth, et JAMAIS dans
+-- user_metadata : chaque utilisateur peut modifier son propre user_metadata
+-- (supabase.auth.updateUser) et se ferait passer pour le propriétaire.
 create or replace function bot_discord_id() returns text
-language sql stable set search_path = public as $$
-  select coalesce(auth.jwt() -> 'user_metadata' ->> 'provider_id', auth.jwt() -> 'user_metadata' ->> 'sub')
+language sql stable security definer set search_path = public, auth as $$
+  select i.provider_id from auth.identities i
+  where i.user_id = auth.uid() and i.provider = 'discord'
+  limit 1
 $$;
 
 create or replace function est_admin_bot() returns boolean
