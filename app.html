@@ -22,6 +22,7 @@
      a choisi l'anglais : la version francaise s'ouvre bien plus vite. -->
 <script src="lang-fr.js"></script>
 <script src="combos-ruche.js"></script>
+<script src="abeilles-fiches.js"></script>
 <script>
 (function(){
   var en = false;
@@ -1098,6 +1099,14 @@ body.verrouille > *:not(#porte){display:none !important}
 }
 /* La ruche garde sa taille réelle (stickers et image exportée en dépendent) ;
    sur un écran trop étroit, elle est seulement réduite à l'affichage. */
+.ab-stats{width:100%;border-collapse:collapse;font-size:.9rem}
+.ab-stats th{text-align:left;font-weight:500;color:var(--muted);padding:.35rem .5rem .35rem 0;width:50%}
+.ab-stats td{padding:.35rem 0;font-weight:600;font-variant-numeric:tabular-nums}
+.ab-stats tr+tr{border-top:1px solid var(--line-soft)}
+.ab-puces{display:flex;flex-wrap:wrap;gap:.35rem}
+.ab-puces span{background:rgba(255,255,255,.05);border:1px solid var(--line-soft);border-radius:8px;padding:.25rem .55rem;font-size:.85rem}
+.ab-puces .lien{cursor:pointer;color:var(--vert)}
+.ab-puces .lien:hover{border-color:var(--vert)}
 .hive-combos{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:25;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 /* Hive Combos : panneau sous la ruche */
 .combos-actifs{margin-top:1rem;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;padding:1rem}
@@ -1393,15 +1402,18 @@ footer.site{
 /* ---------- En-tête : resserrement progressif ----------
    Tout reste sur une ligne ; on réduit simplement les onglets à mesure que la
    place manque, au lieu de les renvoyer à la ligne. */
+/* 10 onglets : un peu plus serrés partout, pour que « Outils » reste visible */
+.tab-btn{font-size:.94rem;padding:.48rem .6rem}
+nav.tabs{gap:.15rem}
 @media(max-width:1180px){
   .nav-wrap{gap:.7rem}
-  .tab-btn{font-size:.92rem;padding:.48rem .62rem}
+  .tab-btn{font-size:.88rem;padding:.45rem .45rem}
   #compte-lbl{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media(max-width:980px){
   .nav-wrap{gap:.5rem;padding:.6rem .9rem}
-  .tab-btn{font-size:.87rem;padding:.45rem .5rem}
-  nav.tabs{gap:.1rem}
+  .tab-btn{font-size:.85rem;padding:.45rem .4rem}
+  nav.tabs{gap:.05rem}
 }
 @media(max-width:620px){
   .nav-wrap{gap:.5rem;padding:.55rem .8rem}
@@ -1791,6 +1803,7 @@ button.fx-ing:hover{border-color:var(--vert)}
     <nav class="tabs" id="tabs">
       <button class="tab-btn active" data-view="accueil">Accueil</button>
       <button class="tab-btn" data-view="items">Items</button>
+      <button class="tab-btn" data-view="abeilles">Abeilles</button>
       <button class="tab-btn" data-view="stickers">Stickers</button>
       <button class="tab-btn" data-view="amulettes">Amulettes</button>
       <button class="tab-btn" data-view="beequip">Beequip</button>
@@ -1849,6 +1862,10 @@ button.fx-ing:hover{border-color:var(--vert)}
       <div class="home-card" onclick="showView('amulettes')">
         <div class="ico"><img src="images/amulette/Star%20Amulet%20Supreme.webp" alt=""></div><h3>Amulettes</h3>
         <p>Toutes les amulettes, leurs effets et comment les fabriquer.</p>
+      </div>
+      <div class="home-card" onclick="showView('abeilles')">
+        <div class="ico">🐝</div><h3>Abeilles</h3>
+        <p>Les 46 abeilles : stats, capacités, bonus gifted et comment les obtenir.</p>
       </div>
       <div class="home-card" onclick="showView('beequip')">
         <div class="ico"><img src="images/item/Beequip.webp" alt=""></div><h3>Beequip</h3>
@@ -1935,6 +1952,17 @@ button.fx-ing:hover{border-color:var(--vert)}
 </section>
 
 <!-- ============================ BEEQUIP ============================ -->
+<section class="view" id="abeilles">
+  <div class="sec-head"><h2 class="section-title">Abeilles</h2><span class="count-pill count-visible"></span></div>
+  <p class="lead">Les 46 abeilles du jeu : stats de base, capacités, bonus gifted, comment les obtenir, beequips compatibles et Hive Combos où elles servent. Clique une carte pour tout voir.</p>
+  <div class="toolbar">
+    <div class="search"><span>🔍</span><input type="text" placeholder="Abeille, capacité ou bonus…" oninput="filterCards('abeilles',this.value)"></div>
+    <div class="chips" id="abeilles-chips"></div>
+  </div>
+  <div class="card-grid" id="abeilles-grid"></div>
+  <p class="hint">Stats de base au niveau 1, sans gifted (wiki Bee Swarm Simulator). Capacités et bonus gifted : BSSMeta, recoupés avec le wiki.</p>
+</section>
+
 <section class="view" id="beequip">
   <div class="sec-head"><h2 class="section-title">Beequip</h2><span class="count-pill count-visible"></span></div>
   <p class="lead">L'équipement à poser sur tes abeilles : niveau minimum, limite dans la ruche, couleur, abeilles autorisées, bonus individuels et bonus de ruche. Clique une carte pour tout voir.</p>
@@ -4649,7 +4677,7 @@ function ingredientHTML(fichier, qte, libelle){
 /* ---------- Couleurs de rareté ---------- */
 const COULEUR_RARETE = {
   "Commun":"#93A7B0","Rare":"#5AA9E6","Épique":"#B77BE0",
-  "Légendaire":"#F0B429","Mythique":"#F0736A"
+  "Légendaire":"#F0B429","Mythique":"#F0736A","Événement":"#7BD44E"
 };
 
 /* ---------- Couleur d'accent par catégorie ---------- */
@@ -4689,6 +4717,7 @@ const DATASETS = {};
 
 /* ---------- Ligne « clé » affichée en bas de carte ---------- */
 function keylineOf(o){
+  if(o.giftedFr) return { k:LG('Bonus gifted','Gifted bonus'), v:LG(o.giftedFr, o.gifted) };
   if(o.miel !== undefined) return { k:(o.mats?"Miel + matériaux":"Coût"), v:(o.miel===0?t('gratuit'):fmtMiel(o.miel)+' '+t('u_miel')) };
   if(o.niveau !== undefined) return { k:"Niveau / limite", v:(o.niveau==='?'?'?':'Lv '+o.niveau)+' · '+(o.limite==='?'?'?':o.limite+' max') };
   if(o.valeur !== undefined) return { k:"Valeur", v: o.valeur==='TBD' ? 'TBD' : (o.valeur ? o.valeur+' signs' : '—') };
@@ -4922,9 +4951,10 @@ function ouvrirModale(key, idx){
 
   /* détail */
   const secs = [];
-  if(o.desc) secs.push(`<p class="fx-desc">${esc(o.desc)}</p>`);
+  if(o.desc && key !== 'abeilles') secs.push(`<p class="fx-desc">${esc(o.desc)}</p>`);   // abeilles : la fiche détaille déjà les capacités
   if(o.fiche && o.fiche.jeu) secs.push(`<blockquote class="fx-quote"><span>${LG('Dans le jeu','In game')}</span>${esc(o.fiche.jeu)}</blockquote>`);
   if(o.fiche) secs.push(ficheCaracs(o));
+  if(key === 'abeilles') secs.push(ficheAbeille(o));
   if(o.abeilles) secs.push(`<section class="fx-sec"><h4>${LG('Abeilles autorisées','Allowed bees')}</h4>${abeillesHTML(o.abeilles)}</section>`);
   if(o.stats) secs.push(`<section class="fx-sec"><h4>${LG("Bonus sur l'abeille",'Bee bonuses')}</h4>${statsHTML(o.stats)}</section>`);
   if(o.hive) secs.push(`<section class="fx-sec"><h4>${LG('Bonus de ruche','Hive bonuses')}</h4>${statsHTML(o.hive)}
@@ -5089,6 +5119,59 @@ if(window.LANG === 'en'){
 renderCards('items',ITEMS,ITEMS_CATS,'item');
 renderCards('stickers',STICKERS,STICKERS_CATS,'stickers');
 renderCards('beequip',BEEQUIP,BEEQUIP_CATS,'beequip');
+
+/* ---------- Encyclopédie des abeilles ---------- */
+const OBTENTION_RARETE = {
+  "Commun":     ["Basic Egg (87 %).", "Basic Egg (87%)."],
+  "Rare":       ["Basic Egg (10 %), Silver Egg (64,9 %), Royal Jelly (70 %).", "Basic Egg (10%), Silver Egg (64.9%), Royal Jelly (70%)."],
+  "Épique":     ["Basic Egg (2,5 %), Silver Egg (30 %), Gold Egg (79 %), Royal Jelly (27 %).", "Basic Egg (2.5%), Silver Egg (30%), Gold Egg (79%), Royal Jelly (27%)."],
+  "Légendaire": ["Basic Egg (0,5 %), Silver Egg (5 %), Gold Egg (20 %), Diamond Egg (95 %), Royal Jelly (3 %).", "Basic Egg (0.5%), Silver Egg (5%), Gold Egg (20%), Diamond Egg (95%), Royal Jelly (3%)."],
+  "Mythique":   ["Mythic Egg (100 %), Diamond Egg (5 %), Gold Egg (1 %), Silver Egg (0,1 %), Royal Jelly (0,004 %).", "Mythic Egg (100%), Diamond Egg (5%), Gold Egg (1%), Silver Egg (0.1%), Royal Jelly (0.004%)."],
+};
+const COULEUR_NOM = { rouge:['Rouge','Red'], bleu:['Bleue','Blue'], incolore:['Incolore','Colorless'] };
+const ABEILLES_ENCYCLO = ABEILLES.map(b => {
+  const f = (window.ABEILLES_FICHES || {})[b.nom] || {};
+  const caps = [...(f.capacites || []), ...(f.passifs || [])];
+  return { ...b, ...f, nom: b.nom, img: b.img, categorie: b.rarete, couleurAbeille: b.couleur, couleur: LG(...(COULEUR_NOM[b.couleur] || [b.couleur, b.couleur])),
+    desc: caps.length ? LG('Capacités : ', 'Abilities: ') + caps.join(', ') + '.' : LG('Aucune capacité : elle récolte et convertit, c\'est tout.', 'No ability: it just gathers and converts.') };
+});
+renderCards('abeilles', ABEILLES_ENCYCLO, ["Tous","Commun","Rare","Épique","Légendaire","Mythique","Événement"], 'bees');
+
+function ficheAbeille(o){
+  const ligne = (k, v) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`;
+  const puces = l => `<div class="ab-puces">${l.map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
+  const idxBee = ABEILLES.findIndex(b => b.nom === o.nom);
+  const bq = BEEQUIP.map((q, i) => ({ q, i })).filter(({ q }) => typeof beequipAllowed !== 'function' || beequipAllowed(q.nom, idxBee));
+  const combos = (window.COMBOS_RUCHE || []).filter(c => c.cases.some(x => x[2] === o.nom));
+  const obt = o.obtention ? LG(o.obtention, o.obtentionEn) : (OBTENTION_RARETE[o.rarete] || [])[window.LANG === 'en' ? 1 : 0];
+  let h = `<section class="fx-sec"><h4>${LG('Stats de base','Base stats')} <small>${LG('niveau 1, sans gifted','level 1, not gifted')}</small></h4>
+    <table class="ab-stats">${ligne(LG('Énergie','Energy'), o.energie)}${ligne(LG('Vitesse','Speed'), o.vitesse)}${ligne(LG('Attaque','Attack'), o.attaque)}
+      ${ligne(LG('Récolte (pollen)','Gather (pollen)'), o.recolte)}${ligne(LG('Conversion (miel)','Convert (honey)'), o.conversion)}</table></section>`;
+  if(o.capacites && o.capacites.length) h += `<section class="fx-sec"><h4>${LG('Capacités','Abilities')}</h4>${puces(o.capacites)}</section>`;
+  if(o.passifs && o.passifs.length) h += `<section class="fx-sec"><h4>${LG('Passifs','Passives')}</h4>${puces(o.passifs)}</section>`;
+  if(o.gifted) h += `<section class="fx-sec"><h4>${LG('Bonus gifted (pour toute la ruche)','Gifted bonus (whole hive)')}</h4><p class="fx-note" style="color:var(--cream)">${esc(LG(o.giftedFr, o.gifted))}</p></section>`;
+  if(obt) h += `<section class="fx-sec"><h4>${LG("Comment l'obtenir",'How to get it')}</h4><p class="fx-note" style="color:var(--cream)">${esc(obt)}</p></section>`;
+  if(combos.length) h += `<section class="fx-sec"><h4>Hive Combos <small>${combos.length}</small></h4>
+    <ul class="fx-where">${combos.map(c => `<li><b>${esc(c.nom)}</b> — ${esc(LG(c.fr, c.en)).replace(/\n/g, ' · ')}</li>`).join('')}</ul>
+    <button class="btn btn-ghost btn-mini" style="margin-top:.6rem" onclick="voirCombosAbeille('${esc(o.nom)}')">${LG('Voir ces combos','See these combos')}</button></section>`;
+  if(bq.length) h += `<section class="fx-sec"><h4>${LG('Beequips compatibles','Compatible beequips')} <small>${bq.length}</small></h4>
+    <div class="ab-puces">${bq.map(({ q, i }) => `<span class="lien" data-ouvre="beequip:${i}">${esc(q.nom)}</span>`).join('')}</div></section>`;
+  if(idxBee >= 0) h += `<button class="btn btn-primary fx-goto" onclick="abeilleDansRuche(${idxBee})">${LG('Placer dans ma ruche','Place in my hive')}</button>`;
+  return h;
+}
+function voirCombosAbeille(nom){
+  fermerModale(); showView('outils'); ouvrirRubrique('outils', 'combos');
+  const q = document.getElementById('hc-search'); if(q){ q.value = nom; renderCombosPage(); }
+}
+function abeilleDansRuche(i){
+  fermerModale(); showView('outils'); ouvrirRubrique('outils', 'builder');
+  setTimeout(() => {
+    document.querySelector('.obj-cat[data-cat="bee"]')?.click();
+    const opt = document.querySelector(`#bee-list .bee-opt[data-i="${i}"]`);
+    if(opt && activeBee !== i) opt.click();
+    opt?.scrollIntoView({ block: 'nearest' });
+  }, 80);
+}
 
 /* ---------- Page Amulettes : sélecteur + paliers détaillés ---------- */
 let AMU_ACTIVE = "King Beetle Amulet";
