@@ -4160,4 +4160,9 @@ LANGUES.en.TXT = {
   "À découvrir": "Not discovered",
   "combos. « Avec ma ruche » : ceux déjà actifs, ceux que tu peux former en déplaçant tes abeilles, et ceux où il ne manque qu'une abeille. Une abeille gifted compte aussi pour une case normale.": "combos. “With my hive”: the ones already active, the ones you can make by moving your bees, and the ones missing a single bee. A gifted bee also counts for a normal slot.",
   "Les 125 combos d'abeilles, ceux de ta ruche et ceux qu'il te manque.": "All 125 bee combos, the ones in your hive and the ones you are missing.",
+  /* Encyclopédie des abeilles */
+  "Les 46 abeilles du jeu : stats de base, capacités, bonus gifted, comment les obtenir, beequips compatibles et Hive Combos où elles servent. Clique une carte pour tout voir.": "All 46 bees in the game: base stats, abilities, gifted bonus, how to get them, compatible beequips and the Hive Combos they are part of. Click a card to see everything.",
+  "Abeille, capacité ou bonus…": "Bee, ability or bonus…",
+  "Stats de base au niveau 1, sans gifted (wiki Bee Swarm Simulator). Capacités et bonus gifted : BSSMeta, recoupés avec le wiki.": "Base stats at level 1, not gifted (Bee Swarm Simulator wiki). Abilities and gifted bonuses: BSSMeta, cross-checked with the wiki.",
+  "Les 46 abeilles : stats, capacités, bonus gifted et comment les obtenir.": "All 46 bees: stats, abilities, gifted bonus and how to get them.",
 };
