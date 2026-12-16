@@ -4176,4 +4176,12 @@ LANGUES.en.TXT = {
   "🔗 Copier le lien de partage": "🔗 Copy the share link",
   "Lien de partage": "Share link",
   ": un lien qui ouvre ta ruche chez n'importe qui (abeilles, niveaux, gifted, mutations, beequips, skin et stickers).": ": a link that opens your hive for anyone (bees, levels, gifted, mutations, beequips, skin and stickers).",
+  /* Ma progression */
+  "🗺️ Ma progression": "🗺️ My progress",
+  "Ma progression": "My progress",
+  "Zones, quêtes des ours, équipement, abeilles découvertes et routine du jour.": "Zones, bear quests, gear, discovered bees and today's routine.",
+  "Coche ce que tu as fait en jeu : tout est gardé sur cet appareil, et sur ton compte si tu es connecté.": "Tick what you have done in game: everything is saved on this device, and on your account if you are logged in.",
+  "Progression": "Progress",
+  "Quêtes des ours": "Bear quests",
+  "Routine du jour": "Today's routine",
 };
