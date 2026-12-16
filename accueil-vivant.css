@@ -1,0 +1,123 @@
+/* ============================================================
+   ACCUEIL-VIVANT.CSS : en-tête qui tient sur une ligne, fond animé,
+   accueil animé (entrée, mascotte, abeilles en orbite, compteurs,
+   cartes qui suivent la souris, apparition au défilement).
+   Tout est coupé si l'appareil demande moins d'animations.
+   ============================================================ */
+
+/* ---------- En-tête : les onglets ne doivent plus être coupés ---------- */
+header.site .nav-wrap{max-width:1440px}
+@media (min-width:1101px){
+  #compte-lbl{display:inline-block;max-width:9.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+}
+@media (max-width:1380px){
+  #dash-btn .dash-txt{display:none}
+  #dash-btn{padding-left:.6rem;padding-right:.6rem}
+}
+@media (min-width:1101px) and (max-width:1380px){#compte-lbl{max-width:7rem}}
+
+/* ---------- Fond : halos qui dérivent + nid d'abeille éclairé par la souris ---------- */
+body::before{inset:-12%;animation:av-derive 38s ease-in-out infinite alternate;will-change:transform}
+@keyframes av-derive{
+  0%  {transform:translate3d(0,0,0) scale(1)}
+  50% {transform:translate3d(-4%,3%,0) scale(1.08)}
+  100%{transform:translate3d(3%,-2%,0) scale(1.03)}
+}
+#av-lumiere{position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:0;transition:opacity .6s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16.2v32.4L28 64.8 0 48.6V16.2zM28 64.8l28 16.2M28 64.8L0 81M28 64.8V97' fill='none' stroke='%238FE86B' stroke-opacity='.55' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size:56px 97px;
+  -webkit-mask-image:radial-gradient(220px 220px at var(--lx,50%) var(--ly,50%),rgba(0,0,0,.55),transparent 70%);
+          mask-image:radial-gradient(220px 220px at var(--lx,50%) var(--ly,50%),rgba(0,0,0,.55),transparent 70%)}
+#av-lumiere.on{opacity:1}
+
+/* ---------- Titre : léger reflet qui passe sur « ruche » ---------- */
+.hero2 h1 em{background:linear-gradient(100deg,var(--vert) 0%,var(--vert) 40%,#E9FFD9 50%,var(--vert) 60%,var(--vert) 100%);
+  background-size:250% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:av-reflet 5.5s ease-in-out 1.2s infinite}
+@keyframes av-reflet{0%,55%{background-position:100% 0}100%{background-position:-50% 0}}
+
+/* ---------- Entrée de l'accueil (une seule séquence) ---------- */
+.av .hero2-txt > *{animation:av-monte .7s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--i,0) * 90ms)}
+.av .hero2 .mascot{animation:av-pop .9s cubic-bezier(.3,1.5,.5,1) .25s both,flotte 6s ease-in-out 1.15s infinite}
+@keyframes av-monte{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes av-pop{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+
+/* ---------- Mascotte : inclinaison à la souris, clic, abeilles en orbite ---------- */
+.hero2 .mascot{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hero2 .mascot:focus-visible{outline:2px solid var(--vert);outline-offset:8px;border-radius:24px}
+.hero2 .mascot .mascot-img{position:relative;z-index:2;transition:transform .25s ease-out;
+  transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.hero2 .mascot.boing .mascot-img{animation:av-boing .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes av-boing{0%{transform:scale(1)}25%{transform:scale(1.14,.86)}50%{transform:scale(.92,1.1)}75%{transform:scale(1.04,.97)}100%{transform:scale(1)}}
+
+.orbite{position:absolute;inset:0;pointer-events:none}
+.orbite .ob{position:absolute;left:50%;top:58%;width:0;height:0;animation:av-oy 9s ease-in-out infinite alternate}
+.orbite .ob > span{position:absolute;left:-24px;top:-24px;width:48px;height:48px;display:grid;place-items:center;
+  background:var(--c,#F4C542);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  animation:av-ox 9s ease-in-out infinite alternate}
+.orbite .ob img{width:34px;height:34px;image-rendering:pixelated}
+/* x et y décalés d'un quart de tour : chaque abeille décrit une ellipse ;
+   les trois sont réparties à un tiers de tour l'une de l'autre */
+.orbite .ob,.orbite .ob > span{animation-duration:9s}
+.orbite .ob:nth-child(1){animation-delay:0s}
+.orbite .ob:nth-child(1) > span{animation-delay:-4.5s}
+.orbite .ob:nth-child(2){animation-delay:-6s}
+.orbite .ob:nth-child(2) > span{animation-delay:-10.5s}
+.orbite .ob:nth-child(3){animation-delay:-12s}
+.orbite .ob:nth-child(3) > span{animation-delay:-16.5s}
+/* devant / derrière la mascotte : la profondeur suit le mouvement vertical */
+@keyframes av-oy{
+  0%  {transform:translateY(-95px) scale(.6);z-index:1;opacity:.65}
+  100%{transform:translateY(80px) scale(1.1);z-index:3;opacity:1}
+}
+@keyframes av-ox{0%{transform:translateX(-205px)}100%{transform:translateX(205px)}}
+@media (max-width:980px){
+  @keyframes av-ox{0%{transform:translateX(-120px)}100%{transform:translateX(120px)}}
+  @keyframes av-oy{0%{transform:translateY(-46px) scale(.55);z-index:1;opacity:.7}100%{transform:translateY(46px) scale(.9);z-index:3;opacity:1}}
+}
+
+/* abeilles qui jaillissent au clic */
+.av-eclat{position:fixed;width:34px;height:34px;z-index:80;pointer-events:none;display:grid;place-items:center;
+  background:var(--c,#F4C542);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.av-eclat img{width:25px;height:25px;image-rendering:pixelated}
+
+/* ---------- Statistiques du haut ---------- */
+.hero2 .hero-stat{transition:transform .2s,border-color .2s}
+.hero2 .hero-stat:hover{transform:translateY(-3px);border-color:var(--vert)}
+.hero2 .hero-stat b{font-variant-numeric:tabular-nums}
+
+/* ---------- Cartes qui s'éclairent sous la souris ---------- */
+.phare,.exp,.code-c{position:relative;isolation:isolate}
+.phare::before,.exp::before,.code-c::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;
+  transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(143,232,107,.16),transparent 65%)}
+.phare:hover::before,.exp:hover::before,.code-c:hover::before{opacity:1}
+.phare{transition:border-color .2s,transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s}
+.phare:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.phare:hover .phare-ico{animation:av-gigote .5s ease-in-out}
+.exp{transition:border-color .2s,background .2s,transform .25s cubic-bezier(.2,.8,.3,1)}
+.exp:hover{transform:translateY(-3px)}
+.exp:hover .exp-ico{animation:av-gigote .5s ease-in-out}
+.code-c{transition:border-color .15s,background .15s,transform .2s}
+.code-c:hover{transform:translateY(-2px)}
+.code-c.copie{animation:av-copie .45s ease-out}
+@keyframes av-gigote{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.08)}60%{transform:rotate(7deg) scale(1.08)}}
+@keyframes av-copie{0%{box-shadow:0 0 0 0 rgba(143,232,107,.55)}100%{box-shadow:0 0 0 14px rgba(143,232,107,0)}}
+
+/* ---------- Apparition au défilement ---------- */
+.av-rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.75,.25,1);transition-delay:calc(var(--i,0) * 70ms)}
+.av-rv.vu{opacity:1;transform:none}
+/* une fois apparues, les cartes reprennent leurs propres transitions */
+.av-rv.vu.fini{transition-delay:0s}
+.phare.av-rv.vu.fini{transition:border-color .2s,transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s}
+.exp.av-rv.vu.fini{transition:border-color .2s,background .2s,transform .25s cubic-bezier(.2,.8,.3,1)}
+
+/* ---------- Moins d'animations demandées : on coupe tout ---------- */
+@media (prefers-reduced-motion:reduce){
+  body::before,.hero2 h1 em,.orbite .ob,.orbite .ob > span{animation:none}
+  .orbite{display:none}
+  .hero2 h1 em{color:var(--vert);background:none}
+  .av .hero2-txt > *,.av .hero2 .mascot{animation:none}
+  .av-rv{opacity:1;transform:none;transition:none}
+  #av-lumiere{display:none}
+  .phare:hover .phare-ico,.exp:hover .exp-ico{animation:none}
+}
