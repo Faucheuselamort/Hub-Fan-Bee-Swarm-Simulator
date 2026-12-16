@@ -1,0 +1,61 @@
+/* ============================================================
+   NOEL.CSS : édition de Noël (du 1er décembre au 6 janvier).
+   Activée par noel.js avec la classe « noel » sur <html> ;
+   le bouton ❄️ de l'en-tête la coupe ou la remet (choix gardé
+   dans le navigateur).
+   ============================================================ */
+
+/* ---------- Neige (canvas posé par noel.js) ---------- */
+#noel-neige{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+
+/* ---------- Guirlande lumineuse sous l'en-tête ---------- */
+.guirlande{display:none}
+html.noel .guirlande{display:block;position:absolute;left:0;right:0;bottom:-14px;height:22px;pointer-events:none;overflow:hidden}
+.guirlande svg{position:absolute;inset:0 0 auto 0;width:100%;height:14px}
+.guirlande i{position:absolute;top:var(--y,6px);width:9px;height:13px;margin-left:-4.5px;border-radius:50% 50% 45% 45%;
+  background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:noel-clignote var(--d,2.4s) ease-in-out infinite;animation-delay:var(--t,0s)}
+.guirlande i::before{content:"";position:absolute;left:2px;top:-3px;width:5px;height:4px;border-radius:1px;background:#3B4F58}
+@keyframes noel-clignote{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.35;box-shadow:0 0 3px 0 var(--c);filter:brightness(.7)}}
+
+/* ---------- Bouton neige de l'en-tête ---------- */
+#noel-btn{font-size:1.05rem;padding:.45rem .6rem;line-height:1}
+#noel-btn[aria-pressed="false"]{opacity:.5;filter:grayscale(1)}
+
+/* ---------- Bonnet de Noël sur le logo et la mascotte ---------- */
+.bonnet{display:none}
+html.noel .bonnet{display:block;position:absolute;pointer-events:none;z-index:4;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+html.noel .brand{position:relative}
+html.noel .brand .bonnet{width:30px;left:16px;top:-9px;transform:rotate(14deg)}
+html.noel .hero2 .mascot .bonnet{width:31%;left:39%;top:-19%;transform:rotate(12deg)}
+
+/* ---------- Neige posée sur le haut des cartes ---------- */
+html.noel .card::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;z-index:3;pointer-events:none;opacity:1;
+  border-radius:0;transition:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0h120v4c-6 0-7 5-13 5s-8-4-14-4-6 6-12 6-9-5-15-5-7 4-13 4S44 4 38 4s-7 6-13 6S16 4 10 4 4 8 0 8z' fill='%23F4FAFF' fill-opacity='.92'/%3E%3C/svg%3E") top/120px 12px repeat-x}
+html.noel .phare,html.noel .codes-bloc{overflow:hidden}
+html.noel .phare::after,html.noel .codes-bloc::after{content:"";position:absolute;left:0;right:0;top:0;height:12px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0h120v4c-6 0-7 5-13 5s-8-4-14-4-6 6-12 6-9-5-15-5-7 4-13 4S44 4 38 4s-7 6-13 6S16 4 10 4 4 8 0 8z' fill='%23F4FAFF' fill-opacity='.92'/%3E%3C/svg%3E") top/120px 12px repeat-x}
+html.noel .codes-bloc{position:relative}
+
+/* ---------- Bandeau « Noël dans N jours » à côté du petit titre de l'accueil ---------- */
+.noel-chip{display:none}
+html.noel .noel-chip{display:inline-flex;align-items:center;gap:.4rem;margin-left:.5rem;vertical-align:middle;
+  font-family:'Fredoka',system-ui,sans-serif;font-weight:600;font-size:.78rem;color:#FFE9E9;
+  background:linear-gradient(90deg,#B3262E,#D8434B);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:.28rem .7rem;
+  box-shadow:0 4px 14px rgba(216,67,75,.35)}
+html.noel .noel-chip b{font-weight:700;color:#fff}
+
+/* ---------- Un fond un peu plus « nuit d'hiver » ---------- */
+html.noel body::before{background:
+    linear-gradient(180deg,rgba(19,42,53,0) 0%,rgba(14,29,38,.55) 100%),
+    radial-gradient(42vw 36vw at 88% -6%, rgba(143,232,107,.15), transparent 70%),
+    radial-gradient(34vw 30vw at 4% 18%, rgba(216,67,75,.13), transparent 70%),
+    radial-gradient(40vw 34vw at 70% 104%, rgba(244,197,66,.09), transparent 70%),
+    radial-gradient(30vw 26vw at 30% 70%, rgba(140,200,255,.06), transparent 70%)}
+
+@media (prefers-reduced-motion:reduce){
+  .guirlande i{animation:none}
+  #noel-neige{display:none}
+}
+@media print{#noel-neige,.guirlande{display:none!important}}
+@media (max-width:560px){#noel-btn{font-size:.9rem;padding:.4rem .35rem}}

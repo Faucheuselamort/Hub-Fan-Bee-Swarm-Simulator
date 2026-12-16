@@ -1,0 +1,82 @@
+/* ============================================================
+   SITE-VIVANT.CSS : animations sur TOUT le site (pas seulement l'accueil)
+   + nouvelles cartes d'abeilles (hexagone à la couleur de la rareté,
+   comme dans la ruche du jeu).
+   Va avec site-vivant.js. Coupé si l'appareil demande moins d'animations.
+   ============================================================ */
+
+/* ---------- Changement d'onglet : la page glisse en place ---------- */
+.view.active{animation:sv-vue .45s cubic-bezier(.2,.75,.25,1)}
+@keyframes sv-vue{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- Cartes : arrivée en cascade, inclinaison 3D, lumière sous la souris ---------- */
+.card-grid > .card{animation:sv-carte .5s cubic-bezier(.2,.75,.25,1) backwards;animation-delay:calc(var(--sv-i,0) * 30ms)}
+@keyframes sv-carte{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.card{transition:transform .2s cubic-bezier(.2,.8,.3,1),border-color .15s,box-shadow .2s;will-change:transform}
+.card:hover{transform:perspective(900px) rotateX(var(--trx,0deg)) rotateY(var(--try,0deg)) translateY(-5px);
+  box-shadow:0 0 0 1px var(--accent,var(--vert)),0 20px 38px rgba(0,0,0,.42),0 0 34px -10px var(--accent,var(--vert))}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;z-index:2;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.09),transparent 60%)}
+.card:hover::after{opacity:1}
+.card:hover .card-img img{animation:sv-saute .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes sv-saute{0%{transform:none}35%{transform:translateY(-7px) scale(1.07)}70%{transform:translateY(1px) scale(.99)}100%{transform:none}}
+.card .keyline .v{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+
+/* ---------- Fiche (modale) : ouverture avec un petit rebond ---------- */
+.modal-back.open .modal{animation:sv-modale .38s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes sv-modale{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+.fx-cell img{animation:sv-flotte 5s ease-in-out infinite}
+@keyframes sv-flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ---------- Boutons, onglets, sous-onglets ---------- */
+.btn,.tab-btn,.tool-nav button,.chip{transition:transform .15s,background .15s,color .15s,border-color .15s,box-shadow .15s}
+.btn:active,.tab-btn:active,.tool-nav button:active{transform:scale(.96)}
+.tab-btn.active,.tool-nav button.active{box-shadow:0 4px 16px rgba(143,232,107,.28)}
+nav.tabs .tab-btn:not(.active):hover{transform:translateY(-1px)}
+.tool-panel.active{animation:sv-vue .4s cubic-bezier(.2,.75,.25,1)}
+
+/* ---------- Titres de section : petit trait qui se dessine ---------- */
+.view.active > .sec-head .section-title,.view.active > .section-title{position:relative}
+.view.active > .sec-head .section-title::after,.view.active > .section-title::after{content:"";position:absolute;left:0;bottom:-.25rem;height:3px;width:3.2rem;
+  border-radius:3px;background:linear-gradient(90deg,var(--vert),#F4C542);transform-origin:left;animation:sv-trait .7s .15s cubic-bezier(.2,.75,.25,1) backwards}
+@keyframes sv-trait{from{transform:scaleX(0)}}
+
+/* ============================================================
+   ABEILLES : hexagone plein à la couleur de la rareté (comme dans la
+   ruche du jeu), anneau plus foncé, reflet. Les visages restent lisibles.
+   ============================================================ */
+.card[data-key="abeilles"][data-cat="Commun"]    {--bee:#D9A066;--bee-d:#9C6634}
+.card[data-key="abeilles"][data-cat="Rare"]      {--bee:#CBD5DD;--bee-d:#8796A2}
+.card[data-key="abeilles"][data-cat="Épique"]    {--bee:#F4C542;--bee-d:#B98914}
+.card[data-key="abeilles"][data-cat="Légendaire"]{--bee:#62DCD2;--bee-d:#23988F}
+.card[data-key="abeilles"][data-cat="Mythique"]  {--bee:#BD86E8;--bee-d:#7B47A8}
+.card[data-key="abeilles"][data-cat="Événement"] {--bee:#86DC5E;--bee-d:#4A9A2A}
+.card[data-key="abeilles"] .card-img,.fx-cell.sv-bee{
+  width:112px;height:112px;padding:5px;background:var(--bee-d);
+  clip-path:polygon(25% 2%,75% 2%,100% 50%,75% 98%,25% 98%,0 50%)}
+.card[data-key="abeilles"] .card-img img,.fx-cell.sv-bee img{
+  width:100%;height:100%;padding:20px 18px;object-fit:contain;filter:none;
+  background:
+    radial-gradient(70% 45% at 50% 18%,rgba(255,255,255,.45),transparent 70%),
+    linear-gradient(180deg,var(--bee) 55%,color-mix(in srgb,var(--bee) 82%,#000));
+  clip-path:polygon(25% 2%,75% 2%,100% 50%,75% 98%,25% 98%,0 50%)}
+.card[data-key="abeilles"] .card-top{background:radial-gradient(150px 95px at 50% 55%,color-mix(in srgb,var(--bee) 28%,transparent),transparent 75%)}
+.card[data-key="abeilles"]{--accent:var(--bee)}
+.card[data-key="abeilles"] .tag{background:color-mix(in srgb,var(--bee) 22%,rgba(0,0,0,.35));color:var(--bee)}
+.card[data-key="abeilles"] .keyline .v{color:color-mix(in srgb,var(--bee) 75%,#fff)}
+.fx-cell.sv-bee{width:150px;height:150px;padding:6px;margin-left:auto;margin-right:auto}
+.fx-cell.sv-bee img{padding:28px 24px}
+
+/* ---------- Lumière du nid d'abeille sur tout le site (créée par accueil-vivant.js) ---------- */
+
+@media (prefers-reduced-motion:reduce){
+  .view.active,.card-grid > .card,.modal-back.open .modal,.fx-cell img,.tool-panel.active,
+  .card:hover .card-img img,.view.active > .sec-head .section-title::after,.view.active > .section-title::after{animation:none}
+  .card:hover{transform:none}
+}
+.fx-cell.sv-bee::before,.fx-cell.sv-bee::after{display:none}
+@media (max-width:700px){
+  .card[data-key="abeilles"] .card-img{width:84px;height:84px;padding:4px}
+  .card[data-key="abeilles"] .card-img img{padding:15px 13px}
+  .card[data-key="abeilles"] .card-top{padding-top:2rem}
+}
