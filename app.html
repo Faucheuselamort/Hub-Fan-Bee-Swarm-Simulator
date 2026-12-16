@@ -1943,6 +1943,7 @@ button.fx-ing:hover{border-color:var(--vert)}
 }
 @media (prefers-reduced-motion:reduce){ .ad-img{animation:none} }
 </style>
+<link rel="stylesheet" href="accueil-vivant.css">
 </head>
 <body>
 
@@ -1988,7 +1989,7 @@ button.fx-ing:hover{border-color:var(--vert)}
     <div class="nav-actions">
       <button class="tab-btn lang-btn" onclick="changerLangue()"
         title="Changer de langue / Switch language"><span id="lang-lbl">EN</span></button>
-      <a class="tab-btn" id="dash-btn" href="dashboard.html" hidden title="Dashboard du bot Discord">🛠️ Dashboard</a>
+      <a class="tab-btn" id="dash-btn" href="dashboard.html" hidden title="Dashboard du bot Discord">🛠️ <span class="dash-txt">Dashboard</span></a>
       <button class="tab-btn compte-btn" id="compte-btn" onclick="cliqueCompte()"
         title="Mon compte"><span class="cb-etat" id="cb-etat"></span><span id="compte-lbl">Se connecter</span></button>
     </div>
@@ -8992,5 +8993,6 @@ if(typeof Nuage !== 'undefined' && Nuage.disponible()){
 })();
 </script>
 <script src="progression.js"></script>
+<script src="accueil-vivant.js"></script>
 </body>
 </html>
