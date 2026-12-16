@@ -1099,6 +1099,50 @@ body.verrouille > *:not(#porte){display:none !important}
 }
 /* La ruche garde sa taille réelle (stickers et image exportée en dépendent) ;
    sur un écran trop étroit, elle est seulement réduite à l'affichage. */
+.pg-resume{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.pg-resume>div{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:12px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.2rem}
+.pg-resume span{font-size:.78rem;color:var(--muted)}
+.pg-resume b{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.pg-resume .pg-global{border-color:rgba(143,232,107,.35)}
+.pg-resume .pg-global b{color:var(--vert);font-size:1.5rem}
+.pg-jauge{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:.25rem}
+.pg-jauge i{display:block;height:100%;background:var(--vert);border-radius:99px}
+.pg-h{margin:1.5rem 0 .5rem;font-size:1.02rem}
+.pg-h small{color:var(--muted);font-weight:400;margin-left:.3rem}
+.pg-cases{display:flex;flex-wrap:wrap;gap:.35rem}
+.pg-case{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:9px;padding:.3rem .6rem;font-size:.85rem;cursor:pointer}
+.pg-case:has(input:checked){border-color:rgba(143,232,107,.5);background:rgba(143,232,107,.08)}
+.pg-equip{margin-bottom:.9rem}
+.pg-equip-tete{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.4rem;font-size:.92rem}
+.pg-next{font-size:.82rem;color:var(--muted);display:inline-flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.pg-next b{color:var(--cream)}
+.pg-abeilles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.4rem}
+.pg-ab{position:relative;display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.45rem .3rem;border:1px solid var(--line-soft);border-radius:10px;cursor:pointer;font-size:.74rem;color:var(--muted);opacity:.55}
+.pg-ab.ok{opacity:1;color:var(--cream);border-color:rgba(143,232,107,.5);background:rgba(143,232,107,.07)}
+.pg-ab input{position:absolute;opacity:0;pointer-events:none}
+.pg-ab:focus-within{outline:2px solid var(--vert);outline-offset:2px}
+.pg-ab img{width:34px;height:34px;object-fit:contain}
+.pg-ours{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem;margin-top:.8rem}
+.pg-o{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:14px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+.pg-o-tete{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.pg-o-tete h4{margin:0}
+.pg-badge{font-size:.72rem;color:var(--muted);background:rgba(255,255,255,.05);border-radius:6px;padding:.1rem .45rem;white-space:nowrap}
+.pg-o dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.3rem .7rem;font-size:.84rem}
+.pg-o dt{color:var(--muted)}
+.pg-o dd{margin:0;line-height:1.45}
+.pg-chaines{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.2rem}
+.pg-ch{display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;background:rgba(0,0,0,.18);border:1px solid var(--line-soft);border-radius:9px;padding:.25rem .5rem}
+.pg-ch input{width:4.2em;background:var(--ink-900);color:var(--cream);border:1px solid var(--line);border-radius:6px;padding:.15rem .3rem;font:inherit}
+.pg-ch small{color:var(--muted)}
+.pg-src{margin:0;font-size:.72rem;color:#7f97a3}
+.pg-routine{display:grid;gap:.35rem}
+.pg-r{display:grid;grid-template-columns:auto minmax(150px,220px) 110px 1fr;align-items:center;gap:.7rem;background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:10px;padding:.45rem .7rem;cursor:pointer;font-size:.86rem}
+.pg-r.ok{opacity:.6}
+.pg-r.ok .pg-r-nom{text-decoration:line-through}
+.pg-r-nom{font-weight:600}
+.pg-r-cd{color:var(--vert);font-variant-numeric:tabular-nums}
+.pg-r-d{color:var(--muted);font-size:.8rem}
+@media (max-width:700px){.pg-r{grid-template-columns:auto 1fr;}.pg-r-cd,.pg-r-d{grid-column:2}}
 .hive-analyse{margin-top:1rem;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;padding:.9rem 1rem}
 .hive-analyse summary{cursor:pointer;font-family:'Fredoka',system-ui,sans-serif;font-weight:600;font-size:1rem}
 .hive-analyse h5{margin:1rem 0 .45rem;font-size:.88rem;color:var(--cream)}
@@ -2084,6 +2128,7 @@ button.fx-ing:hover{border-color:var(--vert)}
     <button data-tool="trade">⚖️ Trade équitable</button>
     <button data-tool="builder">🐝 Build your Hive</button>
     <button data-tool="combos">🧩 Hive Combos</button>
+    <button data-tool="progression">🗺️ Ma progression</button>
   </div>
 
   <!-- ---- OUTIL : Calcul d'ingrédients ---- -->
@@ -2233,6 +2278,19 @@ button.fx-ing:hover{border-color:var(--vert)}
   </div>
 
   <!-- ---- OUTIL : Build your Hive ---- -->
+  <div class="tool-panel" id="tool-progression">
+    <div class="panel">
+      <h3 style="font-size:1.3rem;margin-bottom:.4rem">Ma progression</h3>
+      <p class="hint" style="margin-top:0">Coche ce que tu as fait en jeu : tout est gardé sur cet appareil, et sur ton compte si tu es connecté.</p>
+      <div class="rar-chips" id="pg-onglets" style="margin-top:1rem">
+        <span class="chip active" data-o="progression">Progression</span>
+        <span class="chip" data-o="quetes">Quêtes des ours</span>
+        <span class="chip" data-o="routine">Routine du jour</span>
+      </div>
+      <div id="pg-corps"></div>
+    </div>
+  </div>
+
   <div class="tool-panel" id="tool-combos">
     <div class="panel">
       <div class="hc-entete">
@@ -5808,6 +5866,7 @@ const CARTES = {
     { id:"trade",       ico:"⚖️", t:"Trade équitable",     d:"Compare la valeur de deux lots de stickers." },
     { id:"builder",     ico:"🏠", t:"Build your Hive",     d:"Compose ta ruche, pose tes stickers et exporte l'image." },
     { id:"combos",      ico:"🧩", t:"Hive Combos",         d:"Les 125 combos d'abeilles, ceux de ta ruche et ceux qu'il te manque." },
+    { id:"progression", ico:"🗺️", t:"Ma progression",      d:"Zones, quêtes des ours, équipement, abeilles découvertes et routine du jour." },
   ],
 };
 
@@ -5898,6 +5957,7 @@ function rendrePage(page){
     const c = CARTES.outils.find(x=>x.id===rub);
     majFil([c ? c.t : rub], page);
     if(rub==='combos') initCombosPage();
+    if(rub==='progression' && typeof initProgression==='function') initProgression();
     if(rub==='builder' && typeof initBuilder==='function' && !zoneVue.dataset.pret){
       zoneVue.dataset.pret='1';
     }
@@ -8769,5 +8829,6 @@ if(typeof Nuage !== 'undefined' && Nuage.disponible()){
   if(location.hash) appliquer();
 })();
 </script>
+<script src="progression.js"></script>
 </body>
 </html>
