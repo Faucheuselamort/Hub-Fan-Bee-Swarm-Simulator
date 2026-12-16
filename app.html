@@ -182,6 +182,12 @@ body>main{flex:1 0 auto;width:100%}
 .hero2 h1{font-size:clamp(2.3rem,5vw,3.6rem);line-height:1.06;margin:.2rem 0 .9rem;letter-spacing:-.01em}
 .hero2 h1 em{font-style:normal;color:var(--vert)}
 .hero2-sous{color:var(--muted);font-size:1.08rem;line-height:1.6;max-width:50ch;margin-bottom:1.5rem}
+.hero2 .mascot{width:min(320px,100%);max-width:none;margin:0 auto;animation:flotte 6s ease-in-out infinite}
+.hero2 .mascot img{width:100%;box-shadow:none;filter:drop-shadow(0 26px 40px rgba(0,0,0,.5))}
+.hero2 .mascot::after{inset:-30%;background:radial-gradient(closest-side,rgba(143,232,107,.24),rgba(244,197,66,.07) 55%,transparent 100%)}
+.hero2{overflow-x:clip}
+@keyframes flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.hero2 .mascot{animation:none}}
 .hero2 .hero-stats{margin-top:1.4rem;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:540px}
 .hero2 .hero-stat{padding:.6rem .7rem;min-width:0}
 .hero2 .hero-stat span{font-size:.66rem;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -202,19 +208,6 @@ body>main{flex:1 0 auto;width:100%}
 .rg-nom{flex:1;font-weight:600}
 .rg-type{font-size:.75rem;color:var(--muted);background:rgba(255,255,255,.05);border-radius:6px;padding:.1rem .45rem}
 .rg-vide{color:var(--muted);font-size:.9rem;padding:.6rem}
-
-/* ruche du haut de page */
-.ruche-hero{position:relative;margin:0 auto;filter:drop-shadow(0 22px 40px rgba(0,0,0,.45))}
-.rh-alv{position:absolute;border:0;padding:0;background:#E3A92B;cursor:pointer;
-  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
-  opacity:0;transform:scale(.55);transition:opacity .35s ease var(--d),transform .45s cubic-bezier(.3,1.6,.5,1) var(--d)}
-.ruche-hero.pret .rh-alv{opacity:1;transform:none}
-.rh-alv.g{background:linear-gradient(140deg,#FFF1A8,#F0B429 45%,#C98712)}
-.rh-in{position:absolute;inset:4px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--fond);display:grid;place-items:center}
-.rh-in img{width:82%;height:82%;object-fit:contain;image-rendering:auto}
-.ruche-hero.pret .rh-alv:hover{transform:scale(1.08);z-index:2;transition-delay:0s}
-.rh-alv:focus-visible{outline:none;transform:scale(1.08);z-index:2;filter:drop-shadow(0 0 6px var(--vert))}
-@media (prefers-reduced-motion:reduce){.rh-alv{transition:none;opacity:1;transform:none}}
 
 /* outils phares */
 .phares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.4rem}
@@ -252,12 +245,12 @@ body>main{flex:1 0 auto;width:100%}
 @media (max-width:980px){
   .hero2{grid-template-columns:1fr;gap:1.6rem}
   .hero2::before{right:0;width:100%;top:auto;bottom:0;height:60%}
-  .ruche-hero{order:-1;transform:scale(.72);transform-origin:top center;margin-bottom:-110px}
+  .hero2 .mascot{order:-1;width:190px}
   .phares{grid-template-columns:1fr}
   .explore-grille{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:560px){
-  .ruche-hero{transform:scale(.56);margin-bottom:-170px}
+  .hero2 .mascot{width:150px}
   .explore-grille{grid-template-columns:1fr}
   .rg-kbd{display:none}
 }
@@ -1331,15 +1324,26 @@ body.verrouille > *:not(#porte){display:none !important}
   --shadow-lg: 0 26px 60px rgba(0,0,0,.50);
 }
 
-/* --- ambiance de fond : halo vert en haut, fond plus profond en bas --- */
-body{
-  /* le motif d'origine manquait son préfixe "data:image/svg+xml," : il ne
-     s'affichait pas du tout. Réparé ici, en très discret. */
-  background-attachment:fixed,fixed,scroll;
-  background-image:
-    radial-gradient(1100px 520px at 78% -12%, rgba(143,232,107,.09), transparent 62%),
-    radial-gradient(900px 620px at 8% 4%, rgba(79,184,240,.07), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='78.00' height='45.03' viewBox='0 0 78.00 45.03'%3E%3Cpath d='M-14.70,-22.52 L-26.85,-1.47 L-51.15,-1.47 L-63.30,-22.52 L-51.15,-43.56 L-26.85,-43.56 Z M-14.70,22.52 L-26.85,43.56 L-51.15,43.56 L-63.30,22.52 L-51.15,1.47 L-26.85,1.47 Z M-14.70,67.55 L-26.85,88.59 L-51.15,88.59 L-63.30,67.55 L-51.15,46.51 L-26.85,46.51 Z M-14.70,112.58 L-26.85,133.63 L-51.15,133.63 L-63.30,112.58 L-51.15,91.54 L-26.85,91.54 Z M24.30,-45.03 L12.15,-23.99 L-12.15,-23.99 L-24.30,-45.03 L-12.15,-66.08 L12.15,-66.08 Z M24.30,0.00 L12.15,21.04 L-12.15,21.04 L-24.30,0.00 L-12.15,-21.04 L12.15,-21.04 Z M24.30,45.03 L12.15,66.08 L-12.15,66.08 L-24.30,45.03 L-12.15,23.99 L12.15,23.99 Z M24.30,90.07 L12.15,111.11 L-12.15,111.11 L-24.30,90.07 L-12.15,69.02 L12.15,69.02 Z M63.30,-22.52 L51.15,-1.47 L26.85,-1.47 L14.70,-22.52 L26.85,-43.56 L51.15,-43.56 Z M63.30,22.52 L51.15,43.56 L26.85,43.56 L14.70,22.52 L26.85,1.47 L51.15,1.47 Z M63.30,67.55 L51.15,88.59 L26.85,88.59 L14.70,67.55 L26.85,46.51 L51.15,46.51 Z M63.30,112.58 L51.15,133.63 L26.85,133.63 L14.70,112.58 L26.85,91.54 L51.15,91.54 Z M102.30,-45.03 L90.15,-23.99 L65.85,-23.99 L53.70,-45.03 L65.85,-66.08 L90.15,-66.08 Z M102.30,0.00 L90.15,21.04 L65.85,21.04 L53.70,0.00 L65.85,-21.04 L90.15,-21.04 Z M102.30,45.03 L90.15,66.08 L65.85,66.08 L53.70,45.03 L65.85,23.99 L90.15,23.99 Z M102.30,90.07 L90.15,111.11 L65.85,111.11 L53.70,90.07 L65.85,69.02 L90.15,69.02 Z M141.30,-22.52 L129.15,-1.47 L104.85,-1.47 L92.70,-22.52 L104.85,-43.56 L129.15,-43.56 Z M141.30,22.52 L129.15,43.56 L104.85,43.56 L92.70,22.52 L104.85,1.47 L129.15,1.47 Z M141.30,67.55 L129.15,88.59 L104.85,88.59 L92.70,67.55 L104.85,46.51 L129.15,46.51 Z M141.30,112.58 L129.15,133.63 L104.85,133.63 L92.70,112.58 L104.85,91.54 L129.15,91.54 Z' fill='none' stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1.4'/%3E%3C/svg%3E");
+/* --- ambiance de fond (moderne) ---
+   Base en dégradé profond, halos de couleur fixes et flous (vert, miel,
+   bleu), et le nid d'abeille seulement en haut de page, qui s'efface en
+   descendant. Les deux calques sont fixes : rien ne se répète en défilant. */
+html{background:#14262F}
+body{background:transparent}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body::before{
+  background:
+    linear-gradient(180deg,rgba(19,42,53,0) 0%,rgba(27,50,62,.0) 30%,rgba(14,29,38,.55) 100%),
+    radial-gradient(42vw 36vw at 88% -6%, rgba(143,232,107,.16), transparent 70%),
+    radial-gradient(34vw 30vw at 4% 18%, rgba(79,184,240,.10), transparent 70%),
+    radial-gradient(40vw 34vw at 70% 104%, rgba(244,197,66,.08), transparent 70%);
+  filter:blur(8px);
+}
+body::after{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16.2v32.4L28 64.8 0 48.6V16.2zM28 64.8l28 16.2M28 64.8L0 81M28 64.8V97' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1'/%3E%3C/svg%3E");
+  background-size:56px 97px;
+  -webkit-mask-image:radial-gradient(120% 70% at 70% 0%, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
+          mask-image:radial-gradient(120% 70% at 70% 0%, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%);
 }
 ::selection{background:rgba(143,232,107,.28);color:#fff}
 
@@ -2010,7 +2014,9 @@ button.fx-ing:hover{border-color:var(--vert)}
       </div>
       <div class="hero-stats" id="hero-stats"></div>
     </div>
-    <div class="ruche-hero" id="ruche-hero"></div>
+    <div class="mascot">
+      <img src="images/stickers/Hivesticker_party_robo_bear.webp" alt="Party Robo Bear" width="128" height="128">
+    </div>
   </div>
 
   <div class="phares">
@@ -6340,35 +6346,6 @@ majFil();
   const COMPTES = { items:ITEMS.length, abeilles:ABEILLES.length, stickers:STICKERS.length, amulettes:AMULETTES.length, beequip:BEEQUIP.length, mutations:MUTATIONS.length };
   document.querySelectorAll('[data-compte]').forEach(x => { x.textContent = COMPTES[x.dataset.compte] ?? ''; });
 })();
-
-/* ---------- Accueil : la ruche du haut de page ----------
-   19 alvéoles disposées comme la ruche du jeu (colonnes décalées), remplies
-   de bas en haut au chargement, comme quand on fait éclore ses abeilles.
-   Un clic sur une abeille ouvre sa fiche. */
-document.addEventListener('DOMContentLoaded', function(){        // après la déclaration des couleurs de rareté
-  const zone = document.getElementById('ruche-hero'); if(!zone) return;
-  const NOMS = ["Precise","Tadpole","Vector","Buoyant","Spicy","Fuzzy","Diamond","Demon","Lion","Music","Shy","Ninja","Carpenter","Baby","Photon","Tabby","Windy","Gummy","Vicious"];
-  const GIFTED = new Set(["Precise","Vector","Diamond","Photon","Gummy"]);
-  /* colonnes de 3, 4, 5, 4, 3 alvéoles ; les colonnes paires sont plus hautes d'une demi-case */
-  const COLS = [3, 4, 5, 4, 3], W = 90, H = Math.round(W * 0.866);
-  let k = 0, html = '';
-  const haut = Math.max(...COLS) * H;
-  COLS.forEach((n, c) => {
-    const y0 = (haut - n * H) / 2;
-    for(let r = n - 1; r >= 0; r--){                 // de bas en haut
-      const nom = NOMS[k], b = ABEILLES.find(x => x.nom === nom); if(!b) { k++; continue; }
-      const i = ABEILLES_ENCYCLO.findIndex(x => x.nom === nom);
-      html += `<button class="rh-alv ${GIFTED.has(nom) ? 'g' : ''}" style="left:${c * W * 0.75}px;top:${y0 + r * H}px;width:${W}px;height:${H}px;--d:${(k * 55)}ms;--fond:${COULEUR_RARETE_BEE[b.rarete] || '#444'}"
-        title="${esc(nom)}" aria-label="${esc(nom)} : ${LG('voir sa fiche','see its page')}" onclick="showView('abeilles');ouvrirModale('abeilles',${i})">
-        <span class="rh-in"><img src="${imgSrc('bees', b)}" alt="" loading="eager" decoding="async" onerror="this.remove()"></span></button>`;
-      k++;
-    }
-  });
-  zone.style.width = (4 * W * 0.75 + W) + 'px';
-  zone.style.height = haut + 'px';
-  zone.innerHTML = html;
-  requestAnimationFrame(() => requestAnimationFrame(() => zone.classList.add('pret')));
-});
 
 /* ---------- Accueil : recherche dans tout le site ---------- */
 (function(){
