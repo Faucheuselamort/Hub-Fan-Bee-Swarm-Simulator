@@ -170,6 +170,98 @@ body>main{flex:1 0 auto;width:100%}
 .home-card h3{font-size:1.2rem;margin-bottom:.3rem}
 .home-card p{color:var(--muted);font-size:.92rem}
 
+
+.fil[hidden]{display:none}
+/* ============================================================
+   ACCUEIL (refonte) : ruche du haut, recherche, outils phares,
+   codes compacts, grille « Explore »
+   ============================================================ */
+.hero2{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:2.5rem;align-items:center;padding:1.2rem 0 2.6rem;position:relative}
+.hero2::before{content:"";position:absolute;right:0;top:-8%;width:56%;height:116%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(244,197,66,.13),rgba(143,232,107,.06) 55%,transparent 78%)}
+.hero2 h1{font-size:clamp(2.3rem,5vw,3.6rem);line-height:1.06;margin:.2rem 0 .9rem;letter-spacing:-.01em}
+.hero2 h1 em{font-style:normal;color:var(--vert)}
+.hero2-sous{color:var(--muted);font-size:1.08rem;line-height:1.6;max-width:50ch;margin-bottom:1.5rem}
+.hero2 .hero-stats{margin-top:1.4rem;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:540px}
+.hero2 .hero-stat{padding:.6rem .7rem;min-width:0}
+.hero2 .hero-stat span{font-size:.66rem;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@media (max-width:560px){.hero2 .hero-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* recherche globale */
+.rg{position:relative;display:flex;align-items:center;gap:.6rem;max-width:520px;background:var(--ink-900);border:1px solid var(--line);
+  border-radius:14px;padding:.25rem .5rem .25rem .9rem;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:border-color .15s,box-shadow .15s}
+.rg:focus-within{border-color:var(--vert);box-shadow:0 0 0 3px rgba(143,232,107,.18),0 10px 30px rgba(0,0,0,.25)}
+.rg input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--cream);font:inherit;font-size:1rem;padding:.75rem 0}
+.rg input::placeholder{color:#7f97a3}
+.rg-kbd{font-family:inherit;font-size:.75rem;color:var(--muted);border:1px solid var(--line-soft);border-radius:6px;padding:.1rem .45rem}
+.rg-res{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--ink-900);border:1px solid var(--line);border-radius:14px;
+  padding:.35rem;box-shadow:0 20px 50px rgba(0,0,0,.45);max-height:60vh;overflow:auto}
+.rg-l{display:flex;align-items:center;gap:.7rem;width:100%;background:transparent;border:0;color:var(--cream);font:inherit;text-align:left;padding:.45rem .55rem;border-radius:10px;cursor:pointer}
+.rg-l img,.rg-pt{width:34px;height:34px;object-fit:contain;flex:0 0 auto;display:grid;place-items:center}
+.rg-l.on,.rg-l:hover{background:var(--panel)}
+.rg-nom{flex:1;font-weight:600}
+.rg-type{font-size:.75rem;color:var(--muted);background:rgba(255,255,255,.05);border-radius:6px;padding:.1rem .45rem}
+.rg-vide{color:var(--muted);font-size:.9rem;padding:.6rem}
+
+/* ruche du haut de page */
+.ruche-hero{position:relative;margin:0 auto;filter:drop-shadow(0 22px 40px rgba(0,0,0,.45))}
+.rh-alv{position:absolute;border:0;padding:0;background:#E3A92B;cursor:pointer;
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  opacity:0;transform:scale(.55);transition:opacity .35s ease var(--d),transform .45s cubic-bezier(.3,1.6,.5,1) var(--d)}
+.ruche-hero.pret .rh-alv{opacity:1;transform:none}
+.rh-alv.g{background:linear-gradient(140deg,#FFF1A8,#F0B429 45%,#C98712)}
+.rh-in{position:absolute;inset:4px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--fond);display:grid;place-items:center}
+.rh-in img{width:82%;height:82%;object-fit:contain;image-rendering:auto}
+.ruche-hero.pret .rh-alv:hover{transform:scale(1.08);z-index:2;transition-delay:0s}
+.rh-alv:focus-visible{outline:none;transform:scale(1.08);z-index:2;filter:drop-shadow(0 0 6px var(--vert))}
+@media (prefers-reduced-motion:reduce){.rh-alv{transition:none;opacity:1;transform:none}}
+
+/* outils phares */
+.phares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.4rem}
+.phare{display:flex;align-items:center;gap:1rem;background:linear-gradient(160deg,var(--panel-2),var(--panel));border:1px solid var(--line-soft);
+  border-radius:var(--radius);padding:1.1rem 1.15rem;cursor:pointer;transition:border-color .15s,transform .15s}
+.phare:hover,.phare:focus-visible{border-color:var(--vert);transform:translateY(-3px);outline:none}
+.phare h3{font-size:1.12rem;margin:0 0 .25rem}
+.phare p{color:var(--muted);font-size:.88rem;line-height:1.45;margin:0}
+.phare-ico{flex:0 0 auto;width:54px;height:54px;display:grid;place-items:center;font-size:1.6rem;background:rgba(143,232,107,.1);
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.phare-go{margin-left:auto;font-size:1.6rem;color:var(--vert);opacity:.6;transition:transform .15s,opacity .15s}
+.phare:hover .phare-go{transform:translateX(3px);opacity:1}
+
+/* codes compacts */
+.codes-bloc .section-title{font-size:1.5rem}
+.codes-aide{margin:.3rem 0 0}
+.codes-liste:not(.tout) .code-c:nth-child(n+5){display:none}
+.code-c .code-nom{flex-wrap:wrap;row-gap:.2rem;overflow-wrap:anywhere}
+.codes-pied{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.9rem}
+.codes-pied .codes-expires{margin:0}
+
+/* explore */
+.explore{margin-top:2.6rem}
+.explore-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:1.2rem}
+.exp{display:flex;align-items:center;gap:.85rem;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;
+  padding:.85rem 1rem;color:var(--cream);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.exp:hover,.exp:focus-visible{border-color:var(--vert);background:var(--panel-2);outline:none}
+.exp-ico{flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center;font-size:1.25rem;background:rgba(255,255,255,.05);
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.exp-txt{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.exp-txt b{font-family:'Fredoka',system-ui,sans-serif;font-weight:600;font-size:1.02rem}
+.exp-txt small{color:var(--muted);font-size:.8rem;line-height:1.35}
+.exp-n{margin-left:auto;font-family:'Fredoka',system-ui,sans-serif;font-weight:700;color:var(--vert);font-variant-numeric:tabular-nums}
+
+@media (max-width:980px){
+  .hero2{grid-template-columns:1fr;gap:1.6rem}
+  .hero2::before{right:0;width:100%;top:auto;bottom:0;height:60%}
+  .ruche-hero{order:-1;transform:scale(.72);transform-origin:top center;margin-bottom:-110px}
+  .phares{grid-template-columns:1fr}
+  .explore-grille{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .ruche-hero{transform:scale(.56);margin-bottom:-170px}
+  .explore-grille{grid-template-columns:1fr}
+  .rg-kbd{display:none}
+}
+
 /* ============================================================
    CARTES DE CONTENU (items / stickers / amulettes / beequip)
    ============================================================ */
@@ -1905,73 +1997,65 @@ button.fx-ing:hover{border-color:var(--vert)}
 
 <!-- ============================ ACCUEIL ============================ -->
 <section class="view active" id="accueil">
-  <div class="hero">
-    <div>
+  <div class="hero2">
+    <div class="hero2-txt">
       <div class="eyebrow">Hub fan · Bee Swarm Simulator</div>
       <h1>Tout pour ta <em>ruche</em>, au même endroit.</h1>
-      <p>Un centre de ressources pour Bee Swarm Simulator : parcours les items, stickers, amulettes et beequips du jeu, et utilise des outils qui font les calculs à ta place.</p>
-      <div class="hero-cta">
-        <button class="btn btn-primary" onclick="showView('outils')">🛠️ Ouvrir les outils</button>
-        <button class="btn btn-ghost" onclick="showView('items')">Parcourir les items</button>
+      <p class="hero2-sous">Items, abeilles, stickers, Hive Combos et calculateurs : tout Bee Swarm Simulator, en français et en anglais, avec des outils qui font les calculs à ta place.</p>
+      <div class="rg" role="search">
+        <span class="rg-ico" aria-hidden="true">🔍</span>
+        <input id="rg-input" type="search" placeholder="Item, abeille, sticker, combo…" autocomplete="off" aria-label="Rechercher dans tout le site" aria-controls="rg-res" aria-expanded="false">
+        <kbd class="rg-kbd" aria-hidden="true">/</kbd>
+        <div class="rg-res" id="rg-res" role="listbox" hidden></div>
       </div>
       <div class="hero-stats" id="hero-stats"></div>
     </div>
-    <div class="mascot">
-      <img src="images/stickers/Hivesticker_party_robo_bear.webp" alt="Party Robo Bear" width="128" height="128">
-    </div>
+    <div class="ruche-hero" id="ruche-hero"></div>
+  </div>
+
+  <div class="phares">
+    <article class="phare" onclick="ouvrirRubrique('outils','builder')" tabindex="0" role="link">
+      <div class="phare-ico">🏠</div>
+      <div><h3>Build your Hive</h3><p>Compose ta ruche, pose tes stickers, vois tes combos et partage-la en un lien.</p></div>
+      <span class="phare-go" aria-hidden="true">›</span>
+    </article>
+    <article class="phare" onclick="ouvrirRubrique('outils','combos')" tabindex="0" role="link">
+      <div class="phare-ico">🧩</div>
+      <div><h3>Hive Combos</h3><p>Les 125 combos, ceux que ta ruche peut former et ceux où il manque une abeille.</p></div>
+      <span class="phare-go" aria-hidden="true">›</span>
+    </article>
+    <article class="phare" onclick="ouvrirRubrique('outils','progression')" tabindex="0" role="link">
+      <div class="phare-ico">🗺️</div>
+      <div><h3>Ma progression</h3><p>Zones, quêtes des ours, prochain équipement et routine du jour.</p></div>
+      <span class="phare-go" aria-hidden="true">›</span>
+    </article>
   </div>
 
   <div class="codes-bloc" id="codes">
     <div class="codes-tete">
-      <div><div class="eyebrow">À récupérer en jeu</div>
-        <h2 class="section-title">🎁 Codes actifs</h2></div>
+      <h2 class="section-title">🎁 Codes actifs</h2>
       <p class="hint" id="codes-maj"></p>
     </div>
-    <p class="hint" style="margin-top:.2rem">Clique un code pour le copier, puis colle-le en jeu dans le menu des réglages (⚙️ Settings), case des codes. Les majuscules ne comptent pas. Les codes marqués <b>Club</b> demandent d'être membre du groupe Roblox Bee Swarm Simulator Club.</p>
+    <p class="hint codes-aide">Clique un code pour le copier, puis colle-le en jeu dans ⚙️ Settings. Les codes <b>Club</b> demandent d'être membre du Bee Swarm Simulator Club sur Roblox.</p>
     <div class="codes-liste" id="codes-liste"></div>
-    <details class="codes-expires" id="codes-expires-bloc" hidden><summary>Codes expirés</summary><div class="codes-mini" id="codes-expires"></div></details>
+    <div class="codes-pied">
+      <button class="btn btn-ghost btn-mini" id="codes-tout" type="button" hidden>Voir tous les codes</button>
+      <details class="codes-expires" id="codes-expires-bloc" hidden><summary>Codes expirés</summary><div class="codes-mini" id="codes-expires"></div></details>
+    </div>
   </div>
 
-  <div style="margin-top:2.5rem">
-    <div class="eyebrow">Ce que tu peux faire ici</div>
+  <div class="explore">
     <h2 class="section-title">Explore le site</h2>
-    <div class="home-grid">
-      <div class="home-card" onclick="showView('items')">
-        <div class="ico">🎁</div><h3>Items</h3>
-        <p>La description de chaque item : à quoi il sert, son coût et où l'obtenir.</p>
-      </div>
-      <div class="home-card" onclick="showView('stickers')">
-        <div class="ico">🏷️</div><h3>Stickers</h3>
-        <p>Le détail de tous les stickers, leur rareté et les bonus qu'ils donnent.</p>
-      </div>
-      <div class="home-card" onclick="showView('amulettes')">
-        <div class="ico"><img src="images/amulette/Star%20Amulet%20Supreme.webp" alt=""></div><h3>Amulettes</h3>
-        <p>Toutes les amulettes, leurs effets et comment les fabriquer.</p>
-      </div>
-      <div class="home-card" onclick="showView('abeilles')">
-        <div class="ico">🐝</div><h3>Abeilles</h3>
-        <p>Les 46 abeilles : stats, capacités, bonus gifted et comment les obtenir.</p>
-      </div>
-      <div class="home-card" onclick="showView('beequip')">
-        <div class="ico"><img src="images/item/Beequip.webp" alt=""></div><h3>Beequip</h3>
-        <p>L'équipement des abeilles et les bonus associés à chaque pièce.</p>
-      </div>
-      <div class="home-card" onclick="showView('mutations')">
-        <div class="ico">🧬</div><h3>Mutations</h3>
-        <p>Les 11 mutations d'abeilles, leur probabilité, leur plage et leur couleur.</p>
-      </div>
-      <div class="home-card" onclick="showView('guide')">
-        <div class="ico">📘</div><h3>Guide</h3>
-        <p>Les parcours de progression : ruche incolore, rouge, bleue ou blanche.</p>
-      </div>
-      <div class="home-card" onclick="showView('mapinfos')">
-        <div class="ico">🗺️</div><h3>Map infos</h3>
-        <p>Les zones de la carte, les ours et leurs quêtes, et les monstres.</p>
-      </div>
-      <div class="home-card" onclick="showView('outils')">
-        <div class="ico">🛠️</div><h3>Outils</h3>
-        <p>Calcul d'ingrédients, niveau d'abeilles, trade équitable et Build your Hive.</p>
-      </div>
+    <div class="explore-grille">
+      <button class="exp" onclick="showView('items')"><span class="exp-ico">🎁</span><span class="exp-txt"><b>Items</b><small>Prix, recettes et où les obtenir</small></span><span class="exp-n" data-compte="items"></span></button>
+      <button class="exp" onclick="showView('abeilles')"><span class="exp-ico">🐝</span><span class="exp-txt"><b>Abeilles</b><small>Stats, capacités, bonus gifted</small></span><span class="exp-n" data-compte="abeilles"></span></button>
+      <button class="exp" onclick="showView('stickers')"><span class="exp-ico">🏷️</span><span class="exp-txt"><b>Stickers</b><small>Rareté, valeur et bonus</small></span><span class="exp-n" data-compte="stickers"></span></button>
+      <button class="exp" onclick="showView('amulettes')"><span class="exp-ico">🧿</span><span class="exp-txt"><b>Amulettes</b><small>Paliers, passifs et fabrication</small></span><span class="exp-n" data-compte="amulettes"></span></button>
+      <button class="exp" onclick="showView('beequip')"><span class="exp-ico">🎀</span><span class="exp-txt"><b>Beequip</b><small>Bonus et abeilles autorisées</small></span><span class="exp-n" data-compte="beequip"></span></button>
+      <button class="exp" onclick="showView('mutations')"><span class="exp-ico">🧬</span><span class="exp-txt"><b>Mutations</b><small>Probabilités, plages, couleurs</small></span><span class="exp-n" data-compte="mutations"></span></button>
+      <button class="exp" onclick="showView('guide')"><span class="exp-ico">📘</span><span class="exp-txt"><b>Guide</b><small>Ruche incolore, rouge, bleue ou blanche</small></span></button>
+      <button class="exp" onclick="showView('mapinfos')"><span class="exp-ico">🗺️</span><span class="exp-txt"><b>Map infos</b><small>Zones, ours, monstres, fleurs</small></span></button>
+      <button class="exp" onclick="showView('outils')"><span class="exp-ico">🛠️</span><span class="exp-txt"><b>Outils</b><small>Ingrédients, niveaux, trade, ruche</small></span></button>
     </div>
   </div>
 </section>
@@ -4690,6 +4774,7 @@ function majFil(extra, page){
   const el = document.getElementById('fil'); if(!el) return;
   const v = page || vueActive;
   if(page && page !== vueActive) return;      // page en arrière-plan : on ne touche pas au fil
+  el.hidden = v === 'accueil' && !(extra && extra.length);   // seul « Accueil » : inutile sur l'accueil
   const bouts = (v === 'accueil' ? ['Accueil'] : ['Accueil', FIL_VUES[v] || v]).concat(extra || []);
   const dernierIndex = bouts.length - 1;
   el.innerHTML = bouts.map((b,i)=>{
@@ -5256,6 +5341,8 @@ function afficherCodes(liste, majLe){
       <span class="code-rec">${esc(LG(c.recompenses, c.recompenses_en || c.recompenses))}</span>
       ${c.ajoute ? `<span class="code-or">${LG('Ajouté le','Added')} ${esc(dateCodes(c.ajoute))}</span>` : ''}</button>`).join('')
     || `<p class="hint">${LG('Aucun code actif pour le moment.','No active code right now.')}</p>`;
+  const tout = document.getElementById('codes-tout');
+  if(tout){ tout.hidden = actifs.length <= 4; tout.textContent = zone.classList.contains('tout') ? LG('Voir moins','Show less') : LG(`Voir les ${actifs.length} codes`, `See all ${actifs.length} codes`); }
   const bloc = document.getElementById('codes-expires-bloc');
   if(bloc){ bloc.hidden = !expires.length; document.getElementById('codes-expires').innerHTML = expires.map(c => `<span>${esc(c.code)}</span>`).join(''); }
   const maj = document.getElementById('codes-maj');
@@ -5283,6 +5370,11 @@ document.getElementById('codes-liste')?.addEventListener('click', async e => {
   setTimeout(() => { b.classList.remove('copie'); b.querySelector('.code-copie').textContent = LG('Copier','Copy'); }, 1600);
 });
 window.addEventListener('load', chargerCodes);
+document.getElementById('codes-tout')?.addEventListener('click', () => {
+  const z = document.getElementById('codes-liste'); z.classList.toggle('tout');
+  const n = z.querySelectorAll('.code-c').length;
+  document.getElementById('codes-tout').textContent = z.classList.contains('tout') ? LG('Voir moins','Show less') : LG(`Voir les ${n} codes`, `See all ${n} codes`);
+});
 
 /* ---------- Encyclopédie des abeilles ---------- */
 const OBTENTION_RARETE = {
@@ -6236,14 +6328,107 @@ majFil();
 /* ---------- Statistiques de l'accueil ---------- */
 (function(){
   const stats = [
-    [ITEMS.length,    'Items'],
-    [STICKERS.length, 'Stickers'],
-    [BEEQUIP.length,  'Beequips'],
-    [AMULETTES.length,'Amulettes'],
-    [MUTATIONS.length,'Mutations'],
+    [ITEMS.length,    'Items',     'items'],
+    [ABEILLES.length, LG('Abeilles','Bees'), 'abeilles'],
+    [STICKERS.length, 'Stickers',  'stickers'],
+    [(window.COMBOS_RUCHE || []).length, 'Combos', null],
+    [BEEQUIP.length,  'Beequips',  'beequip'],
   ];
   const el = document.getElementById('hero-stats');
   if(el) el.innerHTML = stats.map(([n,l])=>`<div class="hero-stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  /* compteurs de la grille « Explore le site » */
+  const COMPTES = { items:ITEMS.length, abeilles:ABEILLES.length, stickers:STICKERS.length, amulettes:AMULETTES.length, beequip:BEEQUIP.length, mutations:MUTATIONS.length };
+  document.querySelectorAll('[data-compte]').forEach(x => { x.textContent = COMPTES[x.dataset.compte] ?? ''; });
+})();
+
+/* ---------- Accueil : la ruche du haut de page ----------
+   19 alvéoles disposées comme la ruche du jeu (colonnes décalées), remplies
+   de bas en haut au chargement, comme quand on fait éclore ses abeilles.
+   Un clic sur une abeille ouvre sa fiche. */
+document.addEventListener('DOMContentLoaded', function(){        // après la déclaration des couleurs de rareté
+  const zone = document.getElementById('ruche-hero'); if(!zone) return;
+  const NOMS = ["Precise","Tadpole","Vector","Buoyant","Spicy","Fuzzy","Diamond","Demon","Lion","Music","Shy","Ninja","Carpenter","Baby","Photon","Tabby","Windy","Gummy","Vicious"];
+  const GIFTED = new Set(["Precise","Vector","Diamond","Photon","Gummy"]);
+  /* colonnes de 3, 4, 5, 4, 3 alvéoles ; les colonnes paires sont plus hautes d'une demi-case */
+  const COLS = [3, 4, 5, 4, 3], W = 90, H = Math.round(W * 0.866);
+  let k = 0, html = '';
+  const haut = Math.max(...COLS) * H;
+  COLS.forEach((n, c) => {
+    const y0 = (haut - n * H) / 2;
+    for(let r = n - 1; r >= 0; r--){                 // de bas en haut
+      const nom = NOMS[k], b = ABEILLES.find(x => x.nom === nom); if(!b) { k++; continue; }
+      const i = ABEILLES_ENCYCLO.findIndex(x => x.nom === nom);
+      html += `<button class="rh-alv ${GIFTED.has(nom) ? 'g' : ''}" style="left:${c * W * 0.75}px;top:${y0 + r * H}px;width:${W}px;height:${H}px;--d:${(k * 55)}ms;--fond:${COULEUR_RARETE_BEE[b.rarete] || '#444'}"
+        title="${esc(nom)}" aria-label="${esc(nom)} : ${LG('voir sa fiche','see its page')}" onclick="showView('abeilles');ouvrirModale('abeilles',${i})">
+        <span class="rh-in"><img src="${imgSrc('bees', b)}" alt="" loading="eager" decoding="async" onerror="this.remove()"></span></button>`;
+      k++;
+    }
+  });
+  zone.style.width = (4 * W * 0.75 + W) + 'px';
+  zone.style.height = haut + 'px';
+  zone.innerHTML = html;
+  requestAnimationFrame(() => requestAnimationFrame(() => zone.classList.add('pret')));
+});
+
+/* ---------- Accueil : recherche dans tout le site ---------- */
+(function(){
+  const champ = document.getElementById('rg-input'), res = document.getElementById('rg-res');
+  if(!champ || !res) return;
+  const sansAccent = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const SOURCES = [
+    ['items', 'item', LG('Item','Item')], ['abeilles', 'bees', LG('Abeille','Bee')],
+    ['stickers', 'stickers', 'Sticker'], ['beequip', 'beequip', 'Beequip'],
+  ];
+  let index = null, choix = [], actif = -1;
+  function construire(){
+    index = [];
+    SOURCES.forEach(([key, dossier, type]) => {
+      const ds = DATASETS[key]; if(!ds) return;
+      ds.data.forEach((o, i) => index.push({ nom:o.nom, cle:sansAccent(o.nom), type, key, i, img:imgSrc(dossier, o), extra:sansAccent((o.categorie || '') + ' ' + (o.desc || '')) }));
+    });
+    (window.COMBOS_RUCHE || []).forEach(c => index.push({ nom:c.nom, cle:sansAccent(c.nom), type:'Hive Combo', combo:c.nom, extra:sansAccent(c.cases.map(x => x[2]).join(' ')) }));
+    AMULETTES.forEach(a => index.push({ nom:a.nom, cle:sansAccent(a.nom), type:LG('Amulette','Amulet'), amulette:a.nom, extra:'' }));
+  }
+  function chercher(q){
+    if(!index) construire();
+    q = sansAccent(q.trim()); if(q.length < 2) return [];
+    const score = e => e.cle === q ? 0 : e.cle.startsWith(q) ? 1 : e.cle.includes(q) ? 2 : e.extra.includes(q) ? 3 : 9;
+    return index.map(e => [score(e), e]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0] || a[1].nom.length - b[1].nom.length).slice(0, 8).map(([, e]) => e);
+  }
+  function afficher(){
+    choix = chercher(champ.value); actif = choix.length ? 0 : -1;
+    res.hidden = !champ.value.trim();
+    champ.setAttribute('aria-expanded', String(!res.hidden));
+    res.innerHTML = choix.length ? choix.map((e, n) => `<button type="button" role="option" class="rg-l ${n === actif ? 'on' : ''}" data-n="${n}">
+        ${e.img ? `<img src="${e.img}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="rg-pt">🧩</span>'}
+        <span class="rg-nom">${esc(e.nom)}</span><span class="rg-type">${esc(e.type)}</span></button>`).join('')
+      : `<p class="rg-vide">${LG('Rien trouvé. Essaie un autre mot.','Nothing found. Try another word.')}</p>`;
+  }
+  function ouvrir(e){
+    if(!e) return;
+    res.hidden = true; champ.blur();
+    if(e.combo){ ouvrirRubrique('outils','combos'); const q = document.getElementById('hc-search'); if(q){ q.value = e.combo; renderCombosPage(); } return; }
+    if(e.amulette){ AMU_ACTIVE = e.amulette; showView('amulettes'); return; }
+    showView(e.key); ouvrirModale(e.key, e.i);
+  }
+  champ.addEventListener('input', afficher);
+  champ.addEventListener('focus', () => { if(champ.value.trim()) afficher(); });
+  champ.addEventListener('keydown', ev => {
+    if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){
+      ev.preventDefault(); if(!choix.length) return;
+      actif = (actif + (ev.key === 'ArrowDown' ? 1 : -1) + choix.length) % choix.length;
+      res.querySelectorAll('.rg-l').forEach((b, n) => b.classList.toggle('on', n === actif));
+    } else if(ev.key === 'Enter'){ ev.preventDefault(); ouvrir(choix[actif]); }
+    else if(ev.key === 'Escape'){ res.hidden = true; }
+  });
+  res.addEventListener('mousedown', ev => { const b = ev.target.closest('.rg-l'); if(b){ ev.preventDefault(); ouvrir(choix[+b.dataset.n]); } });
+  document.addEventListener('click', ev => { if(!ev.target.closest('.rg')) res.hidden = true; });
+  /* « / » place le curseur dans la recherche, sur l'accueil */
+  document.addEventListener('keydown', ev => {
+    if(ev.key !== '/' || /input|textarea|select/i.test(document.activeElement.tagName)) return;
+    if(!document.getElementById('accueil').classList.contains('active')) return;
+    ev.preventDefault(); champ.focus();
+  });
 })();
 
 
