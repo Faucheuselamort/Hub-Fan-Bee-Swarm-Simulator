@@ -54,7 +54,10 @@ $$;
 revoke execute on function comptes_du_site() from public, anon;
 grant execute on function comptes_du_site() to authenticated;
 
--- Espace de stockage PRIVÉ pour les versions du logiciel (50 Mo max par fichier)
+-- Espace de stockage PRIVÉ (50 Mo max par fichier).
+-- PLUS UTILISÉ depuis le 16/12/2026 : les fichiers sont dans des dépôts GitHub
+-- privés, servis par la fonction supabase/functions/telecharger-logiciel.
+-- Gardé vide pour l'instant ; on peut le supprimer.
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('logiciel-rdp', 'logiciel-rdp', false, 52428800)
 on conflict (id) do update set public = false;

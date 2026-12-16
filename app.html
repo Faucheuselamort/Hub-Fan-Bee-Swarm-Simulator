@@ -2707,42 +2707,52 @@ function tailleLisible(o){
   return o >= 1048576 ? (o / 1048576).toFixed(1) + ' Mo' : Math.max(1, Math.round(o / 1024)) + ' Ko';
 }
 
+const PRODUITS_RDP = [
+  { id:'rdp',   nom:'Hive & Tools RDP',   desc:'Lance jusqu\u2019à 6 comptes sur un seul PC, chacun dans sa propre session RDP.' },
+  { id:'macro', nom:'Hive & Tools Macro', desc:'La macro elle-même. Le logiciel RDP la met aussi à jour tout seul.' }
+];
+
 async function remplirOngletRdp(){
   const pan = document.getElementById('cm-pan-rdp');
   if(!pan) return;
-  pan.innerHTML = '<p class="cm-sous">Chargement des versions…</p>';
-  let versions;
-  try{ versions = await Nuage.versionsRdp(); }
-  catch(e){ pan.innerHTML = '<div class="cm-err">' + esc(e.message) + '</div>'; return; }
-  const derniere = versions[0];
   pan.innerHTML =
-    '<p class="cm-sous">Lance jusqu\u2019à 6 comptes Bee Swarm Simulator sur un seul PC, ' +
-      'chacun dans sa propre session RDP, avec Hive & Tools Macro. Réservé aux amis invités.</p>' +
-    (derniere
-      ? '<div class="cm-ligne"><span class="k">Dernière version</span><span class="v">' + esc(derniere.name) + '</span></div>' +
-        '<div class="cm-ligne"><span class="k">Publiée le</span><span class="v">' +
-          esc(new Date(derniere.created_at).toLocaleDateString('fr-FR')) + '</span></div>' +
-        '<div class="cm-ligne"><span class="k">Taille</span><span class="v">' +
-          esc(tailleLisible(derniere.metadata && derniere.metadata.size)) + '</span></div>' +
-        '<div class="cm-actions" style="margin-top:1.2rem">' +
-          '<button class="btn btn-primary" data-rdp="' + esc(derniere.name) + '">⬇️ Télécharger</button>' +
-        '</div>'
-      : '<div class="cm-ligne"><span class="k">Version</span><span class="v">bientôt disponible</span></div>') +
-    (versions.length > 1
-      ? '<div class="cm-note"><b>Versions précédentes</b><br>' + versions.slice(1, 6).map(v =>
-          '<a href="#" data-rdp="' + esc(v.name) + '">' + esc(v.name) + '</a>').join('<br>') + '</div>'
-      : '') +
+    '<p class="cm-sous">Réservé aux amis invités. Les fichiers sont gardés en privé : ' +
+      'chaque lien est personnel et n\u2019est valable que quelques minutes.</p>' +
+    PRODUITS_RDP.map(p => '<div class="cm-produit" id="cm-prod-' + p.id + '">' +
+      '<div class="cm-ligne"><span class="k"><b style="color:var(--cream)">' + esc(p.nom) + '</b></span>' +
+      '<span class="v" data-etat>chargement…</span></div></div>').join('') +
     '<div class="cm-avert"><b>À savoir avant d\u2019installer :</b> le logiciel utilise TermWrap ' +
       'pour ouvrir plusieurs sessions sur le même PC. Windows Defender peut le signaler, et ça va à l\u2019encontre ' +
-      'de la licence de Windows. Ne partage pas le fichier : le lien est personnel et expire au bout de 2 minutes.</div>' +
+      'de la licence de Windows. Ne partage pas les fichiers.</div>' +
     '<div class="cm-err" id="cm-rdp-err"></div>';
-  pan.querySelectorAll('[data-rdp]').forEach(el => el.addEventListener('click', async e => {
-    e.preventDefault();
-    const err = document.getElementById('cm-rdp-err');
+  PRODUITS_RDP.forEach(remplirProduitRdp);
+}
+
+async function remplirProduitRdp(p){
+  const bloc = document.getElementById('cm-prod-' + p.id);
+  if(!bloc) return;
+  const etat = bloc.querySelector('[data-etat]');
+  let versions;
+  try{ versions = await Nuage.versionsRdp(p.id); }
+  catch(e){ etat.textContent = 'indisponible'; etat.title = e.message; return; }
+  const v = versions.find(x => !x.test) || versions[0];
+  const f = v && v.fichiers && v.fichiers[0];
+  if(!f){ etat.textContent = 'bientôt disponible'; return; }
+  etat.textContent = v.version + ' · ' + tailleLisible(f.taille);
+  bloc.insertAdjacentHTML('beforeend',
+    '<p class="cm-sous" style="margin:.4rem 0 .6rem">' + esc(p.desc) + ' Publiée le ' +
+      esc(new Date(v.date).toLocaleDateString('fr-FR')) + '.</p>' +
+    '<div class="cm-actions" style="margin-bottom:.9rem">' +
+      '<button class="btn btn-primary" data-produit="' + p.id + '" data-fichier="' + f.id + '">⬇️ Télécharger ' +
+        esc(f.nom) + '</button></div>');
+  bloc.querySelector('button[data-fichier]').addEventListener('click', async e => {
+    const b = e.currentTarget, err = document.getElementById('cm-rdp-err');
     if(err) err.textContent = '';
-    try{ location.href = await Nuage.lienRdp(el.dataset.rdp); }
+    b.disabled = true;
+    try{ location.href = await Nuage.lienRdp(b.dataset.produit, b.dataset.fichier); }
     catch(x){ if(err) err.textContent = x.message; }
-  }));
+    b.disabled = false;
+  });
 }
 async function sauverEtFermer(){
   await Nuage.sauverMaintenant();

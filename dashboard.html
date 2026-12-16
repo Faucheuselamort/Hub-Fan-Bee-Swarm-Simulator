@@ -755,26 +755,27 @@ function panneauRoles(p, k) {
 /* ---------- accès au logiciel Hive & Tools RDP (supabase-rdp.sql) ----------
    Ne dépend d'aucun serveur Discord : c'est une liste de comptes du site. */
 const RDP = {
-  dossier: 'logiciel-rdp',
+  depots: { rdp: 'Faucheuselamort/Hive-Tools-RDP', macro: 'Faucheuselamort/Hive-Tools-Macro' },
   demo: { amis: [{ user_id: 'u1', nom: 'Smiless', ajoute: new Date().toISOString() }],
     comptes: [{ id: 'u1', pseudo: 'Smiless', fournisseur: 'discord' }, { id: 'u2', pseudo: 'Mimi', fournisseur: 'email' }, { id: 'u3', pseudo: 'Asriel', fournisseur: 'discord' }],
-    versions: [{ id: 'f1', name: 'Hive-Tools-RDP-1.0.0.exe', created_at: new Date().toISOString(), metadata: { size: 41943040 } }] },
+    versions: [{ version: 'v1.0.0', date: new Date().toISOString(), test: false, fichiers: [{ id: 1, nom: 'Hive-Tools-RDP.exe', taille: 41943040 }] }] },
   async amis() { return DEMO ? RDP.demo.amis : BASE.lire('acces_rdp', {}, { ordre: 'ajoute', desc: true }); },
   async comptes() {
     if (DEMO) return RDP.demo.comptes;
     const { data, error } = await E.sb.rpc('comptes_du_site'); if (error) throw error; return data || [];
   },
-  async versions() {
-    if (DEMO) return RDP.demo.versions;
-    const { data, error } = await E.sb.storage.from(RDP.dossier).list('', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
-    if (error) throw error; return (data || []).filter(f => f.id && !f.name.startsWith('.'));
+  async versions(produit) {
+    if (DEMO) return produit === 'rdp' ? RDP.demo.versions : [];
+    const { data, error } = await E.sb.functions.invoke('telecharger-logiciel', { body: { action: 'versions', produit } });
+    if (error) { let m = error.message; try { const j = await error.context.json(); if (j.erreur) m = j.erreur; } catch (e) { /* */ } throw new Error(m); }
+    return data.versions || [];
   },
 };
 const tailleMo = (o) => o ? (o / 1048576).toFixed(1) + ' Mo' : '—';
 
 RENDUS.rdp = async function () {
-  let amis, comptes, versions;
-  try { [amis, comptes, versions] = await Promise.all([RDP.amis(), RDP.comptes(), RDP.versions()]); }
+  let amis, comptes;
+  try { [amis, comptes] = await Promise.all([RDP.amis(), RDP.comptes()]); }
   catch (e) {
     return entete('Accès Hive & Tools RDP', 'Qui peut voir et télécharger le logiciel.') +
       `<div class="carte">La base n'est pas encore prête : exécute <code>supabase-rdp.sql</code> dans Supabase.<br><small>${esc(e.message)}</small></div>`;
@@ -788,13 +789,20 @@ RENDUS.rdp = async function () {
         <button class="btn petit dang" data-action="rdp-retirer" data-id="${esc(a.user_id)}" data-nom="${esc(a.nom || '')}">Retirer</button></div>`).join('') || '<div class="vide">Personne pour le moment.</div>'}</div>
       <div class="rangee-actions"><select class="saisie" id="rdp-ajout" style="max-width:320px"><option value="">Choisir un compte du site…</option>${proposables.map(c => `<option value="${esc(c.id)}" data-nom="${esc(c.pseudo)}">${esc(c.pseudo)} · ${c.fournisseur === 'discord' ? 'Discord' : 'e-mail'}</option>`).join('')}</select>
         <button class="btn prim" data-action="rdp-ajouter">Autoriser</button></div></div>
-    <div class="carte"><h3>Versions publiées</h3><p class="sous">Stockées en privé dans Supabase (50 Mo max par fichier). Les amis téléchargent la plus récente.</p>
-      <div class="liste-ed">${versions.map((v, k) => `<div class="item-ed" style="grid-template-columns:1fr auto auto auto"><b>${esc(v.name)}${k === 0 ? ' <span class="badge on">actuelle</span>' : ''}</b>
-        <small>${esc(new Date(v.created_at).toLocaleDateString('fr-FR'))}</small><small>${tailleMo(v.metadata && v.metadata.size)}</small>
-        <button class="btn petit dang" data-action="rdp-supprimer" data-nom="${esc(v.name)}">Supprimer</button></div>`).join('') || '<div class="vide">Aucune version publiée.</div>'}</div>
-      <div class="rangee-actions"><input class="saisie" type="file" id="rdp-fichier" accept=".exe,.zip,.msi" style="max-width:320px">
-        <button class="btn prim" data-action="rdp-publier">Publier cette version</button></div></div>`;
+    ${await carteVersionsRdp('rdp', 'Hive & Tools RDP')}
+    ${await carteVersionsRdp('macro', 'Hive & Tools Macro')}`;
 };
+
+async function carteVersionsRdp(produit, nom) {
+  const depot = RDP.depots[produit];
+  const pied = `<div class="rangee-actions"><a class="btn prim" style="text-decoration:none" href="https://github.com/${depot}/releases/new" target="_blank" rel="noopener">Publier une version sur GitHub</a></div>`;
+  let versions;
+  try { versions = await RDP.versions(produit); }
+  catch (e) { return `<div class="carte"><h3>${nom}</h3><p class="sous">Dépôt privé <code>${esc(depot)}</code></p><div class="vide">Indisponible : ${esc(e.message)}</div>${pied}</div>`; }
+  return `<div class="carte"><h3>${nom}</h3><p class="sous">Versions publiées dans le dépôt privé <code>${esc(depot)}</code>. Les amis téléchargent la plus récente (hors versions de test).</p>
+    <div class="liste-ed">${versions.map((v, k) => `<div class="item-ed" style="grid-template-columns:1fr auto auto"><b>${esc(v.version)}${k === 0 ? ' <span class="badge on">actuelle</span>' : ''}${v.test ? ' <span class="badge">test</span>' : ''}</b>
+      <small>${esc(new Date(v.date).toLocaleDateString('fr-FR'))}</small><small>${(v.fichiers || []).map(f => esc(f.nom) + ' · ' + tailleMo(f.taille)).join(', ') || 'aucun fichier'}</small></div>`).join('') || '<div class="vide">Aucune version publiée.</div>'}</div>${pied}</div>`;
+}
 
 async function agirRdp(action, b) {
   try {
@@ -809,22 +817,6 @@ async function agirRdp(action, b) {
       if (DEMO) RDP.demo.amis = RDP.demo.amis.filter(a => a.user_id !== b.dataset.id);
       else await BASE.supprimer('acces_rdp', { user_id: b.dataset.id });
       toast('Accès retiré');
-    } else if (action === 'rdp-publier') {
-      const f = $('#rdp-fichier').files[0]; if (!f) return toast('Choisis d\'abord le fichier.', true);
-      if (f.size > 52428800) return toast('Fichier trop gros : 50 Mo maximum.', true);
-      const nom = f.name.replace(/[^\w.\-]+/g, '-');
-      if (DEMO) RDP.demo.versions.unshift({ id: 'f' + Date.now(), name: nom, created_at: new Date().toISOString(), metadata: { size: f.size } });
-      else {
-        toast('Envoi en cours…');
-        const { error } = await E.sb.storage.from(RDP.dossier).upload(nom, f, { upsert: true, contentType: 'application/octet-stream' });
-        if (error) throw error;
-      }
-      toast(`✅ ${nom} publiée`);
-    } else if (action === 'rdp-supprimer') {
-      if (!confirm(`Supprimer définitivement ${b.dataset.nom} ?`)) return;
-      if (DEMO) RDP.demo.versions = RDP.demo.versions.filter(v => v.name !== b.dataset.nom);
-      else { const { error } = await E.sb.storage.from(RDP.dossier).remove([b.dataset.nom]); if (error) throw error; }
-      toast('Version supprimée');
     }
   } catch (e) { toast('Erreur : ' + e.message, true); }
   afficher('rdp');

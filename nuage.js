@@ -295,10 +295,8 @@ window.Nuage = (function(){
   }
 
   /* ---------- logiciel « Hive & Tools RDP » (amis autorisés) ----------
-     Tout est vérifié par la base (supabase-rdp.sql) : sans autorisation,
-     la liste des versions revient vide et aucun lien n'est créé. */
+     L'accès est vérifié par la base (supabase-rdp.sql, a_acces_rdp()). */
   var accesRdp = null;
-  var DOSSIER_RDP = "logiciel-rdp";
   async function aAccesRdp(){
     if(!client || !session) return false;
     if(accesRdp !== null) return accesRdp;
@@ -306,20 +304,27 @@ window.Nuage = (function(){
     catch(e){ accesRdp = false; }
     return accesRdp;
   }
-  /* versions publiées, la plus récente d'abord */
-  async function versionsRdp(){
+  /* Les fichiers sont dans des dépôts GitHub PRIVÉS. La fonction Supabase
+     « telecharger-logiciel » vérifie l'accès puis renvoie la liste des
+     versions ou un lien temporaire. produit : "rdp" ou "macro". */
+  async function appelTelechargement(corps){
     exigeClient();
-    var r = await client.storage.from(DOSSIER_RDP)
-      .list("", { limit: 100, sortBy: { column: "created_at", order: "desc" } });
-    if(r.error) throw new Error(messageFr(r.error));
-    return (r.data || []).filter(function(f){ return f.id && f.name.charAt(0) !== "."; });
+    var r = await client.functions.invoke("telecharger-logiciel", { body: corps });
+    if(r.error){
+      var msg = r.error.message;
+      try{ var j = await r.error.context.json(); if(j && j.erreur) msg = j.erreur; }catch(e){}
+      throw new Error(msg);
+    }
+    if(r.data && r.data.erreur) throw new Error(r.data.erreur);
+    return r.data;
   }
-  /* lien de téléchargement personnel, valable 2 minutes */
-  async function lienRdp(nom){
-    exigeClient();
-    var r = await client.storage.from(DOSSIER_RDP).createSignedUrl(nom, 120, { download: nom });
-    if(r.error) throw new Error(messageFr(r.error));
-    return r.data.signedUrl;
+  async function versionsRdp(produit){
+    var d = await appelTelechargement({ action: "versions", produit: produit || "rdp" });
+    return d.versions || [];
+  }
+  async function lienRdp(produit, idFichier){
+    var d = await appelTelechargement({ action: "lien", produit: produit || "rdp", fichier: idFichier });
+    return d.lien;
   }
 
   /* ---------- ce que le reste du site peut utiliser ---------- */
