@@ -133,6 +133,7 @@ window.Nuage = (function(){
     await client.auth.signOut();
     session = null;
     adminBot = null;
+    accesRdp = null;
     emplacements.forEach(function(e){ e.dernier = undefined; });
   }
 
@@ -293,6 +294,39 @@ window.Nuage = (function(){
     return adminBot;
   }
 
+  /* ---------- logiciel « Hive & Tools RDP » (amis autorisés) ----------
+     L'accès est vérifié par la base (supabase-rdp.sql, a_acces_rdp()). */
+  var accesRdp = null;
+  async function aAccesRdp(){
+    if(!client || !session) return false;
+    if(accesRdp !== null) return accesRdp;
+    try { var r = await client.rpc("a_acces_rdp"); accesRdp = !r.error && r.data === true; }
+    catch(e){ accesRdp = false; }
+    return accesRdp;
+  }
+  /* Les fichiers sont dans des dépôts GitHub PRIVÉS. La fonction Supabase
+     « telecharger-logiciel » vérifie l'accès puis renvoie la liste des
+     versions ou un lien temporaire. produit : "rdp" ou "macro". */
+  async function appelTelechargement(corps){
+    exigeClient();
+    var r = await client.functions.invoke("telecharger-logiciel", { body: corps });
+    if(r.error){
+      var msg = r.error.message;
+      try{ var j = await r.error.context.json(); if(j && j.erreur) msg = j.erreur; }catch(e){}
+      throw new Error(msg);
+    }
+    if(r.data && r.data.erreur) throw new Error(r.data.erreur);
+    return r.data;
+  }
+  async function versionsRdp(produit){
+    var d = await appelTelechargement({ action: "versions", produit: produit || "rdp" });
+    return d.versions || [];
+  }
+  async function lienRdp(produit, idFichier){
+    var d = await appelTelechargement({ action: "lien", produit: produit || "rdp", fichier: idFichier });
+    return d.lien;
+  }
+
   /* ---------- ce que le reste du site peut utiliser ---------- */
 
   return {
@@ -314,6 +348,9 @@ window.Nuage = (function(){
     arreterBoucle: arreterBoucle,
     toutEffacer: toutEffacer,
     surEtat: surEtat,
-    estAdminBot: estAdminBot
+    estAdminBot: estAdminBot,
+    aAccesRdp: aAccesRdp,
+    versionsRdp: versionsRdp,
+    lienRdp: lienRdp
   };
 })();

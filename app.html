@@ -2647,13 +2647,21 @@ function majBoutonCompte(){
   majPanneauRuches();
 }
 
-/* ---------- panneau « mon compte » ---------- */
-function ouvrirCompte(){
+/* ---------- panneau « mon compte » ----------
+   L'onglet « Hive & Tools RDP » n'est ajouté que pour les comptes autorisés
+   (le propriétaire et les amis de la table acces_rdp). La base refuse de
+   toute façon la liste et le téléchargement aux autres. */
+function ouvrirCompte(onglet){
   const u = Nuage.utilisateur();
   if(!u) return;
   poserModale(
     '<h3>' + esc(u.pseudo) + '<button class="cm-x" onclick="fermerModaleCompte()">✕</button></h3>' +
     '<p class="cm-sous">' + esc(u.email) + '</p>' +
+    '<div class="cm-onglets" id="cm-onglets-compte" style="display:none">' +
+      '<button class="active" data-onglet="compte">Mon compte</button>' +
+      '<button data-onglet="rdp">🖥️ Hive & Tools RDP</button>' +
+    '</div>' +
+    '<div id="cm-pan-compte">' +
     '<div class="cm-ligne"><span class="k">Connecté via</span><span class="v">' +
       (u.fournisseur === 'discord' ? 'Discord' : 'E-mail') + '</span></div>' +
     '<div class="cm-ligne"><span class="k">Sauvegarde</span><span class="v" id="cm-etat">à jour</span></div>' +
@@ -2666,7 +2674,85 @@ function ouvrirCompte(){
       '<button class="btn cm-danger" onclick="effacerMesDonnees()">Effacer mes données</button>' +
     '</div>' +
     '<div class="cm-note">Tout est enregistré automatiquement toutes les quelques secondes. ' +
-      'Tu peux fermer l\u2019onglet sans crainte.</div>');
+      'Tu peux fermer l\u2019onglet sans crainte.</div>' +
+    '</div>' +
+    '<div id="cm-pan-rdp" style="display:none"></div>');
+
+  if(typeof Nuage.aAccesRdp !== 'function') return;
+  Nuage.aAccesRdp().then(ok => {
+    const barre = document.getElementById('cm-onglets-compte');
+    if(!ok || !barre) return;
+    barre.style.display = '';
+    barre.addEventListener('click', e => {
+      const b = e.target.closest('button[data-onglet]');
+      if(b) choisirOngletCompte(b.dataset.onglet);
+    });
+    if(onglet === 'rdp') choisirOngletCompte('rdp');
+  });
+}
+
+function choisirOngletCompte(nom){
+  document.querySelectorAll('#cm-onglets-compte button').forEach(b =>
+    b.classList.toggle('active', b.dataset.onglet === nom));
+  const compte = document.getElementById('cm-pan-compte');
+  const rdp = document.getElementById('cm-pan-rdp');
+  if(!compte || !rdp) return;
+  compte.style.display = nom === 'compte' ? '' : 'none';
+  rdp.style.display = nom === 'rdp' ? '' : 'none';
+  if(nom === 'rdp') remplirOngletRdp();
+}
+
+function tailleLisible(o){
+  if(!o && o !== 0) return '';
+  return o >= 1048576 ? (o / 1048576).toFixed(1) + ' Mo' : Math.max(1, Math.round(o / 1024)) + ' Ko';
+}
+
+const PRODUITS_RDP = [
+  { id:'rdp',   nom:'Hive & Tools RDP',   desc:'Lance jusqu\u2019à 6 comptes sur un seul PC, chacun dans sa propre session RDP.' },
+  { id:'macro', nom:'Hive & Tools Macro', desc:'La macro elle-même. Le logiciel RDP la met aussi à jour tout seul.' }
+];
+
+async function remplirOngletRdp(){
+  const pan = document.getElementById('cm-pan-rdp');
+  if(!pan) return;
+  pan.innerHTML =
+    '<p class="cm-sous">Réservé aux amis invités. Les fichiers sont gardés en privé : ' +
+      'chaque lien est personnel et n\u2019est valable que quelques minutes.</p>' +
+    PRODUITS_RDP.map(p => '<div class="cm-produit" id="cm-prod-' + p.id + '">' +
+      '<div class="cm-ligne"><span class="k"><b style="color:var(--cream)">' + esc(p.nom) + '</b></span>' +
+      '<span class="v" data-etat>chargement…</span></div></div>').join('') +
+    '<div class="cm-avert"><b>À savoir avant d\u2019installer :</b> le logiciel utilise TermWrap ' +
+      'pour ouvrir plusieurs sessions sur le même PC. Windows Defender peut le signaler, et ça va à l\u2019encontre ' +
+      'de la licence de Windows. Ne partage pas les fichiers.</div>' +
+    '<div class="cm-err" id="cm-rdp-err"></div>';
+  PRODUITS_RDP.forEach(remplirProduitRdp);
+}
+
+async function remplirProduitRdp(p){
+  const bloc = document.getElementById('cm-prod-' + p.id);
+  if(!bloc) return;
+  const etat = bloc.querySelector('[data-etat]');
+  let versions;
+  try{ versions = await Nuage.versionsRdp(p.id); }
+  catch(e){ etat.textContent = 'indisponible'; etat.title = e.message; return; }
+  const v = versions.find(x => !x.test) || versions[0];
+  const f = v && v.fichiers && v.fichiers[0];
+  if(!f){ etat.textContent = 'bientôt disponible'; return; }
+  etat.textContent = v.version + ' · ' + tailleLisible(f.taille);
+  bloc.insertAdjacentHTML('beforeend',
+    '<p class="cm-sous" style="margin:.4rem 0 .6rem">' + esc(p.desc) + ' Publiée le ' +
+      esc(new Date(v.date).toLocaleDateString('fr-FR')) + '.</p>' +
+    '<div class="cm-actions" style="margin-bottom:.9rem">' +
+      '<button class="btn btn-primary" data-produit="' + p.id + '" data-fichier="' + f.id + '">⬇️ Télécharger ' +
+        esc(f.nom) + '</button></div>');
+  bloc.querySelector('button[data-fichier]').addEventListener('click', async e => {
+    const b = e.currentTarget, err = document.getElementById('cm-rdp-err');
+    if(err) err.textContent = '';
+    b.disabled = true;
+    try{ location.href = await Nuage.lienRdp(b.dataset.produit, b.dataset.fichier); }
+    catch(x){ if(err) err.textContent = x.message; }
+    b.disabled = false;
+  });
 }
 async function sauverEtFermer(){
   await Nuage.sauverMaintenant();

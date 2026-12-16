@@ -392,6 +392,7 @@ const SECTIONS = [
   { id: 'roles', ico: '🎭', nom: 'Rôles à boutons', groupe: 'Modules', actif: c => (c.rolesBoutons.panneaux || []).length > 0 },
   { id: 'economie', ico: '💰', nom: 'Économie & boutique', groupe: 'Modules', actif: c => c.economie.actif },
   { id: 'giveaways', ico: '🎉', nom: 'Giveaways & sondages', groupe: 'Modules' },
+  { id: 'rdp', ico: '🖥️', nom: 'Accès Hive & Tools RDP', groupe: 'Site', global: true },
 ];
 
 function rendreNav() {
@@ -750,13 +751,85 @@ function panneauRoles(p, k) {
         <button class="btn prim" data-action="panneau-publier" data-k="${k}">${p.messageId ? 'Mettre à jour sur Discord' : 'Publier sur Discord'}</button></div></div></div>`;
 }
 
+
+/* ---------- accès au logiciel Hive & Tools RDP (supabase-rdp.sql) ----------
+   Ne dépend d'aucun serveur Discord : c'est une liste de comptes du site. */
+const RDP = {
+  depots: { rdp: 'Faucheuselamort/Hive-Tools-RDP', macro: 'Faucheuselamort/Hive-Tools-Macro' },
+  demo: { amis: [{ user_id: 'u1', nom: 'Smiless', ajoute: new Date().toISOString() }],
+    comptes: [{ id: 'u1', pseudo: 'Smiless', fournisseur: 'discord' }, { id: 'u2', pseudo: 'Mimi', fournisseur: 'email' }, { id: 'u3', pseudo: 'Asriel', fournisseur: 'discord' }],
+    versions: [{ version: 'v1.0.0', date: new Date().toISOString(), test: false, fichiers: [{ id: 1, nom: 'Hive-Tools-RDP.exe', taille: 41943040 }] }] },
+  async amis() { return DEMO ? RDP.demo.amis : BASE.lire('acces_rdp', {}, { ordre: 'ajoute', desc: true }); },
+  async comptes() {
+    if (DEMO) return RDP.demo.comptes;
+    const { data, error } = await E.sb.rpc('comptes_du_site'); if (error) throw error; return data || [];
+  },
+  async versions(produit) {
+    if (DEMO) return produit === 'rdp' ? RDP.demo.versions : [];
+    const { data, error } = await E.sb.functions.invoke('telecharger-logiciel', { body: { action: 'versions', produit } });
+    if (error) { let m = error.message; try { const j = await error.context.json(); if (j.erreur) m = j.erreur; } catch (e) { /* */ } throw new Error(m); }
+    return data.versions || [];
+  },
+};
+const tailleMo = (o) => o ? (o / 1048576).toFixed(1) + ' Mo' : '—';
+
+RENDUS.rdp = async function () {
+  let amis, comptes;
+  try { [amis, comptes] = await Promise.all([RDP.amis(), RDP.comptes()]); }
+  catch (e) {
+    return entete('Accès Hive & Tools RDP', 'Qui peut voir et télécharger le logiciel.') +
+      `<div class="carte">La base n'est pas encore prête : exécute <code>supabase-rdp.sql</code> dans Supabase.<br><small>${esc(e.message)}</small></div>`;
+  }
+  const deja = new Set(amis.map(a => a.user_id));
+  const proposables = comptes.filter(c => !deja.has(c.id));
+  return entete('Accès Hive & Tools RDP', "L'onglet du logiciel n'apparaît dans l'espace compte du site que pour toi et les amis de cette liste.") +
+    `<div class="carte"><h3>Amis autorisés</h3><p class="sous">Toi, tu as toujours accès. Retirer quelqu'un lui enlève l'onglet et le téléchargement immédiatement.</p>
+      <div class="liste-ed">${amis.map(a => `<div class="item-ed" style="grid-template-columns:1fr auto auto"><b>${esc(a.nom || 'Compte')}</b>
+        <small>depuis le ${esc(new Date(a.ajoute).toLocaleDateString('fr-FR'))}</small>
+        <button class="btn petit dang" data-action="rdp-retirer" data-id="${esc(a.user_id)}" data-nom="${esc(a.nom || '')}">Retirer</button></div>`).join('') || '<div class="vide">Personne pour le moment.</div>'}</div>
+      <div class="rangee-actions"><select class="saisie" id="rdp-ajout" style="max-width:320px"><option value="">Choisir un compte du site…</option>${proposables.map(c => `<option value="${esc(c.id)}" data-nom="${esc(c.pseudo)}">${esc(c.pseudo)} · ${c.fournisseur === 'discord' ? 'Discord' : 'e-mail'}</option>`).join('')}</select>
+        <button class="btn prim" data-action="rdp-ajouter">Autoriser</button></div></div>
+    ${await carteVersionsRdp('rdp', 'Hive & Tools RDP')}
+    ${await carteVersionsRdp('macro', 'Hive & Tools Macro')}`;
+};
+
+async function carteVersionsRdp(produit, nom) {
+  const depot = RDP.depots[produit];
+  const pied = `<div class="rangee-actions"><a class="btn prim" style="text-decoration:none" href="https://github.com/${depot}/releases/new" target="_blank" rel="noopener">Publier une version sur GitHub</a></div>`;
+  let versions;
+  try { versions = await RDP.versions(produit); }
+  catch (e) { return `<div class="carte"><h3>${nom}</h3><p class="sous">Dépôt privé <code>${esc(depot)}</code></p><div class="vide">Indisponible : ${esc(e.message)}</div>${pied}</div>`; }
+  return `<div class="carte"><h3>${nom}</h3><p class="sous">Versions publiées dans le dépôt privé <code>${esc(depot)}</code>. Les amis téléchargent la plus récente (hors versions de test).</p>
+    <div class="liste-ed">${versions.map((v, k) => `<div class="item-ed" style="grid-template-columns:1fr auto auto"><b>${esc(v.version)}${k === 0 ? ' <span class="badge on">actuelle</span>' : ''}${v.test ? ' <span class="badge">test</span>' : ''}</b>
+      <small>${esc(new Date(v.date).toLocaleDateString('fr-FR'))}</small><small>${(v.fichiers || []).map(f => esc(f.nom) + ' · ' + tailleMo(f.taille)).join(', ') || 'aucun fichier'}</small></div>`).join('') || '<div class="vide">Aucune version publiée.</div>'}</div>${pied}</div>`;
+}
+
+async function agirRdp(action, b) {
+  try {
+    if (action === 'rdp-ajouter') {
+      const sel = $('#rdp-ajout'); const id = sel.value; if (!id) return;
+      const nom = sel.selectedOptions[0].dataset.nom || '';
+      if (DEMO) RDP.demo.amis.unshift({ user_id: id, nom, ajoute: new Date().toISOString() });
+      else await BASE.enregistrer('acces_rdp', { user_id: id, nom });
+      toast(`✅ ${nom} a maintenant accès au logiciel`);
+    } else if (action === 'rdp-retirer') {
+      if (!confirm(`Retirer l'accès de ${b.dataset.nom || 'ce compte'} ?`)) return;
+      if (DEMO) RDP.demo.amis = RDP.demo.amis.filter(a => a.user_id !== b.dataset.id);
+      else await BASE.supprimer('acces_rdp', { user_id: b.dataset.id });
+      toast('Accès retiré');
+    }
+  } catch (e) { toast('Erreur : ' + e.message, true); }
+  afficher('rdp');
+}
+
 /* ---------- rendu ---------- */
 let rendu = 0;
 async function afficher(section = E.section) {
   E.section = section; rendreNav();
   const n = ++rendu;
   const zone = $('#principal');
-  if (!E.gid) { zone.innerHTML = entete('Aucun serveur', "Le bot n'a encore publié aucun serveur. Lance-le une fois avec Supabase configuré dans son fichier .env."); return; }
+  const globale = (SECTIONS.find(x => x.id === section) || {}).global;
+  if (!E.gid && !globale) { zone.innerHTML = entete('Aucun serveur', "Le bot n'a encore publié aucun serveur. Lance-le une fois avec Supabase configuré dans son fichier .env."); return; }
   try { const html = await RENDUS[section](); if (n === rendu) zone.innerHTML = html; }
   catch (e) { zone.innerHTML = `<div class="carte">Erreur : ${esc(e.message)}</div>`; }
 }
@@ -828,6 +901,7 @@ function dureeMs(t) {
   return ok ? total : null;
 }
 async function agir(action, b) {
+  if (String(action).startsWith('rdp-')) return agirRdp(action, b);
   const c = E.cfg;
   switch (action) {
     case 'ia-ajouter': { const id = $('#ia-ajout').value; if (!id) return; c.ia.salons = { ...c.ia.salons, [id]: { mode: 'questions' } }; break; }
