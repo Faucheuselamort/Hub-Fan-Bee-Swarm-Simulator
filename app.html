@@ -945,6 +945,9 @@ body.verrouille > *:not(#porte){display:none !important}
   font-weight:600;font-size:.84rem;color:var(--cream);padding:.3rem .7rem;white-space:nowrap;
   border-right:1px solid var(--line-soft)}
 .bl-table th.bl-f{z-index:4}
+/* la colonne figée reste opaque sur toutes les lignes (sinon les chiffres passent dessous en défilant) */
+.bl-table tbody tr:nth-child(even) td.bl-f{background:linear-gradient(rgba(255,255,255,.02),rgba(255,255,255,.02)),var(--ink-900)}
+.bl-table tbody tr:hover td.bl-f{background:linear-gradient(rgba(255,255,255,.035),rgba(255,255,255,.035)),var(--ink-900)}
 .bl-table .bl-p{text-align:right;padding-right:.7rem;font-size:.76rem;color:var(--muted);white-space:nowrap}
 .bl-table .bl-p .done{color:#6BD08B;font-weight:700}
 .bl-v{text-align:right;padding:.32rem .55rem;font-family:'Fredoka',system-ui,'Segoe UI',Roboto,sans-serif;font-size:.82rem;
@@ -1090,7 +1093,13 @@ body.verrouille > *:not(#porte){display:none !important}
   .vs{transform:rotate(90deg)}
   .builder-layout{grid-template-columns:1fr}
   .builder-side{position:static}
+  .items-menu{position:static}      /* sinon la ruche passe par-dessus en défilant */
 }
+/* La ruche garde sa taille réelle (stickers et image exportée en dépendent) ;
+   sur un écran trop étroit, elle est seulement réduite à l'affichage. */
+.hive-zoom{display:flex;justify-content:center;align-items:flex-start;overflow:hidden}
+.hive-zoom .hive-stage{flex:0 0 auto;margin:0;transform-origin:top center}
+.obj-cat .oc-i{display:inline-block}
 
 /* ============================================================
    ✦✦ FINITION VISUELLE — ajoutée en dernier, donc prioritaire.
@@ -2136,9 +2145,11 @@ button.fx-ing:hover{border-color:var(--vert)}
         </div>
 
         <div class="hive-wrap">
+          <div class="hive-zoom" id="hive-zoom">
           <div class="hive-stage" id="hive-stage">
             <div class="hive" id="hive"></div>
             <div class="hive-stk" id="hive-stk"></div>
+          </div>
           </div>
           <div class="hs-top">
             <span class="hs-count" id="hs-count">0 / 50</span>
@@ -6636,6 +6647,26 @@ function formeRuche(){
   if(/^Wavy |^Doodle /.test(hiveSkin)) return 'wavy';
   return 'basic';
 }
+/* Réduction d'affichage de la ruche quand l'écran est plus étroit qu'elle */
+function echelleRuche(){
+  const st = document.getElementById('hive-stage');
+  if(!st || !st.offsetWidth) return 1;
+  return st.getBoundingClientRect().width / st.offsetWidth || 1;
+}
+function ajusterEchelleRuche(){
+  const z = document.getElementById('hive-zoom'), st = document.getElementById('hive-stage');
+  if(!z || !st || !st.offsetWidth || !z.clientWidth) return;
+  const k = Math.min(1, z.clientWidth / st.offsetWidth);
+  st.style.transform = k < 1 ? `scale(${k})` : '';
+  z.style.height = k < 1 ? (st.offsetHeight * k) + 'px' : '';
+}
+if(typeof ResizeObserver !== 'undefined'){
+  const ro = new ResizeObserver(()=>ajusterEchelleRuche());
+  const go = ()=>{ const z = document.getElementById('hive-zoom'), st = document.getElementById('hive-stage');
+    if(z) ro.observe(z); if(st) ro.observe(st); };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+} else window.addEventListener('resize', ()=>ajusterEchelleRuche());
+
 /* boîte de la grille d'alvéoles dans la scène affichée */
 function boiteGrille(st){
   const h = st.querySelector('#hive');
@@ -6736,8 +6767,9 @@ function surAlveole(px, py){
   if(!hv || !stage || !cellGeom.length) return false;
   const rh = hv.getBoundingClientRect(), rs = stage.getBoundingClientRect();
   const ox = rh.left - rs.left, oy = rh.top - rs.top;
+  const k = echelleRuche();                     // ruche réduite sur petit écran
   for(const g of cellGeom){
-    const x = px - ox - g.x, y = py - oy - g.y;
+    const x = (px - ox)/k - g.x, y = (py - oy)/k - g.y;
     if(x < 0 || y < 0 || x > g.W || y > g.H) continue;
     const pts = [[0.25*g.W,0],[0.75*g.W,0],[g.W,0.5*g.H],[0.75*g.W,g.H],[0.25*g.W,g.H],[0,0.5*g.H]];
     let dedans = false;
