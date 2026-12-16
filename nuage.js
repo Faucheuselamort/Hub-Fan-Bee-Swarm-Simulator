@@ -133,6 +133,7 @@ window.Nuage = (function(){
     await client.auth.signOut();
     session = null;
     adminBot = null;
+    accesRdp = null;
     emplacements.forEach(function(e){ e.dernier = undefined; });
   }
 
@@ -293,6 +294,34 @@ window.Nuage = (function(){
     return adminBot;
   }
 
+  /* ---------- logiciel « Hive & Tools RDP » (amis autorisés) ----------
+     Tout est vérifié par la base (supabase-rdp.sql) : sans autorisation,
+     la liste des versions revient vide et aucun lien n'est créé. */
+  var accesRdp = null;
+  var DOSSIER_RDP = "logiciel-rdp";
+  async function aAccesRdp(){
+    if(!client || !session) return false;
+    if(accesRdp !== null) return accesRdp;
+    try { var r = await client.rpc("a_acces_rdp"); accesRdp = !r.error && r.data === true; }
+    catch(e){ accesRdp = false; }
+    return accesRdp;
+  }
+  /* versions publiées, la plus récente d'abord */
+  async function versionsRdp(){
+    exigeClient();
+    var r = await client.storage.from(DOSSIER_RDP)
+      .list("", { limit: 100, sortBy: { column: "created_at", order: "desc" } });
+    if(r.error) throw new Error(messageFr(r.error));
+    return (r.data || []).filter(function(f){ return f.id && f.name.charAt(0) !== "."; });
+  }
+  /* lien de téléchargement personnel, valable 2 minutes */
+  async function lienRdp(nom){
+    exigeClient();
+    var r = await client.storage.from(DOSSIER_RDP).createSignedUrl(nom, 120, { download: nom });
+    if(r.error) throw new Error(messageFr(r.error));
+    return r.data.signedUrl;
+  }
+
   /* ---------- ce que le reste du site peut utiliser ---------- */
 
   return {
@@ -314,6 +343,9 @@ window.Nuage = (function(){
     arreterBoucle: arreterBoucle,
     toutEffacer: toutEffacer,
     surEtat: surEtat,
-    estAdminBot: estAdminBot
+    estAdminBot: estAdminBot,
+    aAccesRdp: aAccesRdp,
+    versionsRdp: versionsRdp,
+    lienRdp: lienRdp
   };
 })();

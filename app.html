@@ -2647,13 +2647,21 @@ function majBoutonCompte(){
   majPanneauRuches();
 }
 
-/* ---------- panneau « mon compte » ---------- */
-function ouvrirCompte(){
+/* ---------- panneau « mon compte » ----------
+   L'onglet « Hive & Tools RDP » n'est ajouté que pour les comptes autorisés
+   (le propriétaire et les amis de la table acces_rdp). La base refuse de
+   toute façon la liste et le téléchargement aux autres. */
+function ouvrirCompte(onglet){
   const u = Nuage.utilisateur();
   if(!u) return;
   poserModale(
     '<h3>' + esc(u.pseudo) + '<button class="cm-x" onclick="fermerModaleCompte()">✕</button></h3>' +
     '<p class="cm-sous">' + esc(u.email) + '</p>' +
+    '<div class="cm-onglets" id="cm-onglets-compte" style="display:none">' +
+      '<button class="active" data-onglet="compte">Mon compte</button>' +
+      '<button data-onglet="rdp">🖥️ Hive & Tools RDP</button>' +
+    '</div>' +
+    '<div id="cm-pan-compte">' +
     '<div class="cm-ligne"><span class="k">Connecté via</span><span class="v">' +
       (u.fournisseur === 'discord' ? 'Discord' : 'E-mail') + '</span></div>' +
     '<div class="cm-ligne"><span class="k">Sauvegarde</span><span class="v" id="cm-etat">à jour</span></div>' +
@@ -2666,7 +2674,75 @@ function ouvrirCompte(){
       '<button class="btn cm-danger" onclick="effacerMesDonnees()">Effacer mes données</button>' +
     '</div>' +
     '<div class="cm-note">Tout est enregistré automatiquement toutes les quelques secondes. ' +
-      'Tu peux fermer l\u2019onglet sans crainte.</div>');
+      'Tu peux fermer l\u2019onglet sans crainte.</div>' +
+    '</div>' +
+    '<div id="cm-pan-rdp" style="display:none"></div>');
+
+  if(typeof Nuage.aAccesRdp !== 'function') return;
+  Nuage.aAccesRdp().then(ok => {
+    const barre = document.getElementById('cm-onglets-compte');
+    if(!ok || !barre) return;
+    barre.style.display = '';
+    barre.addEventListener('click', e => {
+      const b = e.target.closest('button[data-onglet]');
+      if(b) choisirOngletCompte(b.dataset.onglet);
+    });
+    if(onglet === 'rdp') choisirOngletCompte('rdp');
+  });
+}
+
+function choisirOngletCompte(nom){
+  document.querySelectorAll('#cm-onglets-compte button').forEach(b =>
+    b.classList.toggle('active', b.dataset.onglet === nom));
+  const compte = document.getElementById('cm-pan-compte');
+  const rdp = document.getElementById('cm-pan-rdp');
+  if(!compte || !rdp) return;
+  compte.style.display = nom === 'compte' ? '' : 'none';
+  rdp.style.display = nom === 'rdp' ? '' : 'none';
+  if(nom === 'rdp') remplirOngletRdp();
+}
+
+function tailleLisible(o){
+  if(!o && o !== 0) return '';
+  return o >= 1048576 ? (o / 1048576).toFixed(1) + ' Mo' : Math.max(1, Math.round(o / 1024)) + ' Ko';
+}
+
+async function remplirOngletRdp(){
+  const pan = document.getElementById('cm-pan-rdp');
+  if(!pan) return;
+  pan.innerHTML = '<p class="cm-sous">Chargement des versions…</p>';
+  let versions;
+  try{ versions = await Nuage.versionsRdp(); }
+  catch(e){ pan.innerHTML = '<div class="cm-err">' + esc(e.message) + '</div>'; return; }
+  const derniere = versions[0];
+  pan.innerHTML =
+    '<p class="cm-sous">Lance jusqu\u2019à 6 comptes Bee Swarm Simulator sur un seul PC, ' +
+      'chacun dans sa propre session RDP, avec Hive & Tools Macro. Réservé aux amis invités.</p>' +
+    (derniere
+      ? '<div class="cm-ligne"><span class="k">Dernière version</span><span class="v">' + esc(derniere.name) + '</span></div>' +
+        '<div class="cm-ligne"><span class="k">Publiée le</span><span class="v">' +
+          esc(new Date(derniere.created_at).toLocaleDateString('fr-FR')) + '</span></div>' +
+        '<div class="cm-ligne"><span class="k">Taille</span><span class="v">' +
+          esc(tailleLisible(derniere.metadata && derniere.metadata.size)) + '</span></div>' +
+        '<div class="cm-actions" style="margin-top:1.2rem">' +
+          '<button class="btn btn-primary" data-rdp="' + esc(derniere.name) + '">⬇️ Télécharger</button>' +
+        '</div>'
+      : '<div class="cm-ligne"><span class="k">Version</span><span class="v">bientôt disponible</span></div>') +
+    (versions.length > 1
+      ? '<div class="cm-note"><b>Versions précédentes</b><br>' + versions.slice(1, 6).map(v =>
+          '<a href="#" data-rdp="' + esc(v.name) + '">' + esc(v.name) + '</a>').join('<br>') + '</div>'
+      : '') +
+    '<div class="cm-avert"><b>À savoir avant d\u2019installer :</b> le logiciel utilise RDP Wrapper ' +
+      'pour ouvrir plusieurs sessions. Windows Defender peut le signaler, et ça va à l\u2019encontre ' +
+      'de la licence de Windows. Ne partage pas le fichier : le lien est personnel et expire au bout de 2 minutes.</div>' +
+    '<div class="cm-err" id="cm-rdp-err"></div>';
+  pan.querySelectorAll('[data-rdp]').forEach(el => el.addEventListener('click', async e => {
+    e.preventDefault();
+    const err = document.getElementById('cm-rdp-err');
+    if(err) err.textContent = '';
+    try{ location.href = await Nuage.lienRdp(el.dataset.rdp); }
+    catch(x){ if(err) err.textContent = x.message; }
+  }));
 }
 async function sauverEtFermer(){
   await Nuage.sauverMaintenant();
