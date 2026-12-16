@@ -4171,4 +4171,9 @@ LANGUES.en.TXT = {
   "Clique un code pour le copier, puis colle-le en jeu dans le menu des réglages (⚙️ Settings), case des codes. Les majuscules ne comptent pas. Les codes marqués": "Click a code to copy it, then paste it in game in the Settings menu (⚙️), in the codes box. Capitalisation doesn't matter. Codes marked",
   "demandent d'être membre du groupe Roblox Bee Swarm Simulator Club.": "require joining the Bee Swarm Simulator Club Roblox group.",
   "Codes expirés": "Expired codes",
+  /* Analyse de ruche et partage */
+  "📊 Analyse de la ruche": "📊 Hive analysis",
+  "🔗 Copier le lien de partage": "🔗 Copy the share link",
+  "Lien de partage": "Share link",
+  ": un lien qui ouvre ta ruche chez n'importe qui (abeilles, niveaux, gifted, mutations, beequips, skin et stickers).": ": a link that opens your hive for anyone (bees, levels, gifted, mutations, beequips, skin and stickers).",
 };
