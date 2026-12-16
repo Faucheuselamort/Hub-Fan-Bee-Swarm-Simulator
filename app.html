@@ -1099,6 +1099,19 @@ body.verrouille > *:not(#porte){display:none !important}
 }
 /* La ruche garde sa taille réelle (stickers et image exportée en dépendent) ;
    sur un écran trop étroit, elle est seulement réduite à l'affichage. */
+.hive-analyse{margin-top:1rem;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;padding:.9rem 1rem}
+.hive-analyse summary{cursor:pointer;font-family:'Fredoka',system-ui,sans-serif;font-weight:600;font-size:1rem}
+.hive-analyse h5{margin:1rem 0 .45rem;font-size:.88rem;color:var(--cream)}
+.hive-analyse h5 small{font-weight:400;color:var(--muted);margin-left:.3rem}
+.an-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem;margin-top:.7rem}
+.an-grille div{background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:10px;padding:.5rem .65rem;display:flex;flex-direction:column;gap:.15rem}
+.an-grille span{font-size:.75rem;color:var(--muted)}
+.an-grille b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.an-barre{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px}
+.an-legende{display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin-top:.45rem;font-size:.78rem;color:var(--muted)}
+.an-legende i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:.3rem}
+.an-liste{list-style:none;margin:0;padding:0;display:grid;gap:.3rem;font-size:.85rem;color:var(--muted)}
+.an-liste b{color:var(--cream);margin-right:.35rem}
 .codes-bloc{margin-top:2.2rem;background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:1.4rem 1.5rem}
 .codes-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap}
 .codes-tete .section-title{margin:0}
@@ -2287,6 +2300,7 @@ button.fx-ing:hover{border-color:var(--vert)}
           <div class="cell-config hidden" id="hs-edit"></div>
           <div class="builder-stats" id="hive-stats"></div>
           <div class="combos-actifs" id="combos-actifs"></div>
+          <details class="hive-analyse" id="hive-analyse-bloc" open><summary>📊 Analyse de la ruche</summary><div id="hive-analyse"></div></details>
           <div class="all-level">
             <label>Statut gifted de toute la ruche</label>
             <div class="gift-actions">
@@ -2301,6 +2315,7 @@ button.fx-ing:hover{border-color:var(--vert)}
             </div>
           </div>
           <div class="hive-actions">
+            <button class="btn btn-ghost" onclick="partagerRuche(this)">🔗 Copier le lien de partage</button>
             <button class="btn btn-ghost" onclick="exportHive()">⬇️ Exporter en fichier</button>
             <button class="btn btn-ghost" onclick="downloadHiveImage()">🖼️ Exporter en image</button>
             <button class="btn btn-ghost" onclick="document.getElementById('import-hive').click()">⬆️ Importer</button>
@@ -2312,6 +2327,7 @@ button.fx-ing:hover{border-color:var(--vert)}
             <b>Exporter en fichier</b> : sauvegarde modifiable, à ré-importer plus tard pour continuer ta ruche.
             <b>Exporter en image</b> : une image PNG à garder ou partager (Discord…).
             <b>Importer</b> : recharge une sauvegarde <i>.json</i>.
+            <b>Lien de partage</b> : un lien qui ouvre ta ruche chez n'importe qui (abeilles, niveaux, gifted, mutations, beequips, skin et stickers).
           </p>
         </div>
 
@@ -7207,7 +7223,7 @@ let selectedCell = null;   // case en cours d'édition
 let beeFilter = "Tous";
 
 function beeIconHTML(b, cls){
-  return `<span class="${cls}" style="background:${COULEUR_RARETE_BEE[b.rarete]||'#555'}"><span class="ic-fb">${b.nom.slice(0,3)}</span><img src="${imgSrc('bees',b)}" alt="" loading="lazy" decoding="async" onload="this.previousElementSibling.style.display='none'" onerror="imgFallback(this,'gone')"></span>`;
+  return `<span class="${cls}" style="background:${COULEUR_RARETE_BEE[b.rarete]||'#555'}"><span class="ic-fb">${b.nom.slice(0,3)}</span><img src="${imgSrc('bees',b)}" alt="" loading="lazy" decoding="async" onload="if(this.previousElementSibling)this.previousElementSibling.style.display='none'" onerror="imgFallback(this,'gone')"></span>`;
 }
 
 function initBuilder(){
@@ -7477,7 +7493,7 @@ function paintCell(i){
   cell.classList.add('filled');
   cell.classList.toggle('gifted',c.gifted);
   inner.style.background = COULEUR_RARETE_BEE[b.rarete]||'#555';   // fond = couleur de rareté
-  inner.innerHTML = `<span class="name-fallback">${b.nom}</span><img src="${imgSrc('bees',b)}" alt="${b.nom}" onload="this.previousElementSibling.style.display='none'" onerror="imgFallback(this,'gone')">`;
+  inner.innerHTML = `<span class="name-fallback">${b.nom}</span><img src="${imgSrc('bees',b)}" alt="${b.nom}" onload="if(this.previousElementSibling)this.previousElementSibling.style.display='none'" onerror="imgFallback(this,'gone')">`;
 }
 function paintHive(){ for(let i=0;i<HIVE_SIZE;i++) paintCell(i); updateStats(); }
 function countBeequip(){ return hive.filter(c=>c&&c.beequip).length; }
@@ -7534,6 +7550,7 @@ function updateStats(){
     <div class="stat"><div class="n">${countBeequip()}<small>/15</small></div><div class="l">Beequips</div></div>`;
   renderLabels();
   majCombosRuche();
+  majAnalyse();
 }
 
 
@@ -7666,6 +7683,52 @@ function majCombosRuche(){
     (combosActifs.length
       ? combosActifs.map(({ combo }) => `<div class="ca-item" style="--cc:${combo.couleur}"><b>${esc(combo.nom)}</b><span>${esc(effetCombo(combo)).replace(/\n/g, '<br>')}</span></div>`).join('')
       : `<p class="hint" style="margin:0">${LG('Aucun combo pour l\'instant. Place 3 abeilles ou plus dans la bonne forme : la page Hive Combos te montre lesquelles.', 'No combo yet. Place 3 or more bees in the right shape: the Hive Combos page shows which ones.')}</p>`);
+}
+
+/* ---------- Analyse de la ruche ---------- */
+function parIntervalle(t){                       // « 10 / 4 s » → 2,5 par seconde (fourchette : valeur basse)
+  const m = /^([\d\s ]+)(?:–[\d\s ]+)?\s*\/\s*([\d.]+)\s*s/.exec(String(t || ''));
+  return m ? parseFloat(m[1].replace(/[\s ]/g, '')) / parseFloat(m[2]) : 0;
+}
+function majAnalyse(){
+  const el = document.getElementById('hive-analyse'); if(!el) return;
+  const cases = hive.filter(Boolean);
+  if(!cases.length){ el.innerHTML = `<p class="hint" style="margin:.6rem 0 0">${LG('Place des abeilles pour voir l\'analyse.', 'Place some bees to see the analysis.')}</p>`; return; }
+  const F = window.ABEILLES_FICHES || {};
+  const ab = cases.map(c => ({ c, b:ABEILLES[c.bee], f:F[ABEILLES[c.bee].nom] || {} }));
+  const n = ab.length, moy = (ab.reduce((s, x) => s + x.c.level, 0) / n);
+  const rouge = ab.filter(x => x.b.couleur === 'rouge').length, bleu = ab.filter(x => x.b.couleur === 'bleu').length, blanc = n - rouge - bleu;
+  const tendance = rouge > bleu * 1.5 && rouge >= blanc ? LG('rouge', 'red') : bleu > rouge * 1.5 && bleu >= blanc ? LG('bleue', 'blue') : blanc > rouge + bleu ? LG('blanche (incolore)', 'white (colorless)') : LG('mixte', 'mixed');
+  const pollen = ab.reduce((s, x) => s + parIntervalle(x.f.recolte), 0);
+  const miel = ab.reduce((s, x) => s + parIntervalle(x.f.conversion), 0);
+  const attaque = ab.reduce((s, x) => s + (parseFloat(x.f.attaque) || 0), 0);
+  /* bonus gifted : une ligne par type d'abeille gifted */
+  const gifts = new Map();
+  ab.filter(x => x.c.gifted && x.f.gifted).forEach(x => gifts.set(x.b.nom, (gifts.get(x.b.nom) || 0) + 1));
+  const caps = [...new Set(ab.flatMap(x => x.f.capacites || []).map(c => c.replace(/\s*\(Gifted\)$/, '')))].sort();
+  const raretes = ["Commun","Rare","Épique","Légendaire","Mythique","Événement"].map(r => [r, ab.filter(x => x.b.rarete === r).length]).filter(([, k]) => k);
+  const nb = (v, d = 1) => v.toLocaleString(window.LANG === 'en' ? 'en-GB' : 'fr-FR', { maximumFractionDigits:d });
+  el.innerHTML = `
+    <div class="an-grille">
+      <div><span>${LG('Niveau moyen','Average level')}</span><b>${nb(moy)}</b></div>
+      <div><span>${LG('Tendance','Leaning')}</span><b>${LG('Ruche','')} ${tendance}${window.LANG === 'en' ? ' hive' : ''}</b></div>
+      <div><span>${LG('Mutations','Mutations')}</span><b>${cases.filter(c => c.mutation).length}</b></div>
+      <div><span>Hive Combos</span><b>${(typeof combosActifs !== 'undefined' ? combosActifs.length : 0)}</b></div>
+    </div>
+    <h5>${LG('Rareté','Rarity')}</h5>
+    <div class="an-barre">${raretes.map(([r, k]) => `<i style="flex:${k};background:${COULEUR_RARETE_BEE[r] || '#666'}" title="${esc(r)} : ${k}"></i>`).join('')}</div>
+    <div class="an-legende">${raretes.map(([r, k]) => `<span><i style="background:${COULEUR_RARETE_BEE[r] || '#666'}"></i>${esc(r)} ${k}</span>`).join('')}</div>
+    <h5>${LG('Base de la ruche','Hive base')} <small>${LG('niveau 1, sans aucun bonus : pour comparer deux ruches','level 1, no bonus at all: to compare two hives')}</small></h5>
+    <div class="an-grille">
+      <div><span>${LG('Pollen / s','Pollen / s')}</span><b>${nb(pollen)}</b></div>
+      <div><span>${LG('Miel converti / s','Honey converted / s')}</span><b>${nb(miel)}</b></div>
+      <div><span>${LG('Attaque totale','Total attack')}</span><b>${nb(attaque)}</b></div>
+    </div>
+    <h5>${LG('Bonus gifted de la ruche','Hive gifted bonuses')} <small>${gifts.size}</small></h5>
+    ${gifts.size ? `<ul class="an-liste">${[...gifts].map(([nom, k]) => { const f = F[nom]; return `<li><b>${esc(nom)}${k > 1 ? ` ×${k}` : ''}</b> ${esc(LG(f.giftedFr, f.gifted))}</li>`; }).join('')}</ul>`
+      : `<p class="hint" style="margin:.3rem 0 0">${LG('Aucune abeille gifted.','No gifted bee.')}</p>`}
+    <h5>${LG('Capacités présentes','Abilities in the hive')} <small>${caps.length}</small></h5>
+    <div class="ab-puces">${caps.map(c => `<span>${esc(c)}</span>`).join('') || '—'}</div>`;
 }
 
 /* poser tout un combo dans la ruche : la 1re abeille du combo va sur la case cliquée */
@@ -7968,7 +8031,15 @@ function importHive(file){
   const reader = new FileReader();
   reader.onload = e => {
     try {
-      const data = JSON.parse(e.target.result);
+      chargerRucheDonnees(JSON.parse(e.target.result));
+    } catch(err) {
+      alert("Fichier invalide : impossible d'importer cette ruche.");
+    }
+  };
+  reader.readAsText(file);
+}
+/* charge une ruche au format d'export (fichier .json, lien de partage, macro) */
+function chargerRucheDonnees(data){
       const arr  = Array.isArray(data) ? data : (data.hive || []);
       const next = new Array(HIVE_SIZE).fill(null);
       arr.forEach((c,i) => {
@@ -7989,15 +8060,54 @@ function importHive(file){
         };
       });
       hive = next;
+      if(!Array.isArray(data)){
+        if('skin' in data && typeof appliquerSkin === 'function'){ hiveSkin = data.skin || null; appliquerSkin(); }
+        if(Array.isArray(data.stickers) && typeof renderHiveStk === 'function'){
+          hsPosed = data.stickers.filter(q => q && q.nom && isFinite(q.x) && isFinite(q.y)).slice(0, HS_MAX).map(q => ({ nom:String(q.nom), x:+q.x, y:+q.y }));
+          hsSel = -1; renderHiveStk();
+        }
+      }
       selectedCell = null;
       document.getElementById('cell-config').classList.add('hidden');
       document.querySelectorAll('#hive .cell').forEach(x=>x.classList.remove('selected'));
       paintHive(); highlightCells();
-    } catch(err) {
-      alert("Fichier invalide : impossible d'importer cette ruche.");
-    }
-  };
-  reader.readAsText(file);
+}
+
+/* ---------- Lien de partage : app.html#ruche/<données compressées en base64url> ---------- */
+function donneesRuche(){
+  return { version:1, skin: hiveSkin || null, stickers: hsPosed.map(q => ({ nom:q.nom, x:+q.x.toFixed(2), y:+q.y.toFixed(2) })),
+    hive: hive.map(c => c ? { bee:ABEILLES[c.bee].nom, level:c.level, gifted:c.gifted, beequip:c.beequip || null, mutation:c.mutation ? c.mutation.nom : null } : null) };
+}
+function encoderRuche(d){
+  /* format court : [nom, niveau, gifted, mutation, beequip] par case, 0 pour une case vide */
+  const court = { v:1, s:d.skin || 0, k:d.stickers.map(q => [q.nom, q.x, q.y]),
+    h:d.hive.map(c => c ? [c.bee, c.level, c.gifted ? 1 : 0, c.mutation || 0, c.beequip || 0] : 0) };
+  while(court.h.length && court.h[court.h.length - 1] === 0) court.h.pop();
+  const octets = new TextEncoder().encode(JSON.stringify(court));
+  let bin = ''; octets.forEach(o => bin += String.fromCharCode(o));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decoderRuche(txt){
+  const b = atob(txt.replace(/-/g, '+').replace(/_/g, '/'));
+  const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, x => x.charCodeAt(0))));
+  if(!c || c.v !== 1 || !Array.isArray(c.h)) throw new Error('lien invalide');
+  return { version:1, skin:c.s || null, stickers:(c.k || []).map(([nom, x, y]) => ({ nom, x, y })),
+    hive:c.h.slice(0, HIVE_SIZE).map(x => Array.isArray(x) ? { bee:x[0], level:x[1], gifted:!!x[2], mutation:x[3] || null, beequip:x[4] || null } : null) };
+}
+async function partagerRuche(btn){
+  if(!hive.some(Boolean)) return alert(LG('Ta ruche est vide : place des abeilles avant de la partager.', 'Your hive is empty: place some bees before sharing it.'));
+  const lien = location.href.split('#')[0] + '#ruche/' + encoderRuche(donneesRuche());
+  try{ await navigator.clipboard.writeText(lien); }
+  catch(e){ prompt(LG('Copie ce lien :', 'Copy this link:'), lien); return; }
+  const avant = btn.textContent; btn.textContent = LG('✓ Lien copié', '✓ Link copied');
+  setTimeout(() => btn.textContent = avant, 1800);
+}
+function ouvrirRuchePartagee(code){
+  let d; try{ d = decoderRuche(code); }catch(e){ alert(LG('Ce lien de ruche est abîmé.', 'This hive link is broken.')); return false; }
+  showView('outils'); ouvrirRubrique('outils', 'builder');
+  if(hive.some(Boolean) && !confirm(LG('Remplacer ta ruche actuelle par la ruche partagée ?', 'Replace your current hive with the shared hive?'))) return true;
+  chargerRucheDonnees(d);
+  return true;
 }
 function applyAllLevel(){
   const lvl = parseInt(document.getElementById('all-level').value)||1;
@@ -8631,6 +8741,14 @@ if(typeof Nuage !== 'undefined' && Nuage.disponible()){
   function appliquer(){
     const brut = decodeURIComponent((location.hash || '').slice(1));
     if(brut.startsWith('fiche/') && ouvrirFicheDepuisAdresse(brut)) return;
+    /* app.html#ruche/… → ruche partagée ouverte dans le Build your Hive */
+    if(brut.startsWith('ruche/')){
+      const code = (location.hash || '').slice(7);           // sans décodage : base64url
+      history.replaceState(null, '', '#outils/builder');
+      enApplication = true;
+      try{ ouvrirRuchePartagee(code); } finally { enApplication = false; }
+      return;
+    }
     const i = brut.indexOf('/');
     let vue = i < 0 ? brut : brut.slice(0, i);
     let rub = i < 0 ? null : brut.slice(i + 1);
