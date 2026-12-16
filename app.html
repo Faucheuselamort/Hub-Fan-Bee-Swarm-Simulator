@@ -1099,6 +1099,23 @@ body.verrouille > *:not(#porte){display:none !important}
 }
 /* La ruche garde sa taille réelle (stickers et image exportée en dépendent) ;
    sur un écran trop étroit, elle est seulement réduite à l'affichage. */
+.codes-bloc{margin-top:2.2rem;background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:1.4rem 1.5rem}
+.codes-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap}
+.codes-tete .section-title{margin:0}
+.codes-tete .hint{margin:0}
+.codes-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.6rem;margin-top:1rem}
+.code-c{display:flex;flex-direction:column;gap:.35rem;text-align:left;background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:12px;padding:.75rem .85rem;cursor:pointer;color:var(--cream);font:inherit;transition:border-color .15s,background .15s}
+.code-c:hover,.code-c:focus-visible{border-color:var(--vert);background:rgba(143,232,107,.06);outline:none}
+.code-c .code-nom{display:flex;align-items:center;gap:.5rem;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-weight:700;font-size:1.02rem;letter-spacing:.02em}
+.code-c .code-nom i{font-style:normal;font-family:'Inter',system-ui,sans-serif;font-size:.7rem;font-weight:600;color:var(--ink-950);background:#F4C542;border-radius:6px;padding:.05rem .35rem;letter-spacing:0}
+.code-c .code-copie{margin-left:auto;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;font-weight:500;color:var(--muted)}
+.code-c.copie .code-copie{color:var(--vert)}
+.code-c .code-rec{font-size:.84rem;color:var(--muted);line-height:1.45}
+.code-c .code-or{font-size:.74rem;color:#7f97a3}
+.codes-expires{margin-top:1rem;font-size:.88rem;color:var(--muted)}
+.codes-expires summary{cursor:pointer}
+.codes-mini{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem}
+.codes-mini span{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.8rem;background:rgba(255,255,255,.04);border-radius:6px;padding:.15rem .45rem;text-decoration:line-through;opacity:.7}
 .ab-stats{width:100%;border-collapse:collapse;font-size:.9rem}
 .ab-stats th{text-align:left;font-weight:500;color:var(--muted);padding:.35rem .5rem .35rem 0;width:50%}
 .ab-stats td{padding:.35rem 0;font-weight:600;font-variant-numeric:tabular-nums}
@@ -1845,6 +1862,17 @@ button.fx-ing:hover{border-color:var(--vert)}
     <div class="mascot">
       <img src="images/stickers/Hivesticker_party_robo_bear.webp" alt="Party Robo Bear" width="128" height="128">
     </div>
+  </div>
+
+  <div class="codes-bloc" id="codes">
+    <div class="codes-tete">
+      <div><div class="eyebrow">À récupérer en jeu</div>
+        <h2 class="section-title">🎁 Codes actifs</h2></div>
+      <p class="hint" id="codes-maj"></p>
+    </div>
+    <p class="hint" style="margin-top:.2rem">Clique un code pour le copier, puis colle-le en jeu dans le menu des réglages (⚙️ Settings), case des codes. Les majuscules ne comptent pas. Les codes marqués <b>Club</b> demandent d'être membre du groupe Roblox Bee Swarm Simulator Club.</p>
+    <div class="codes-liste" id="codes-liste"></div>
+    <details class="codes-expires" id="codes-expires-bloc" hidden><summary>Codes expirés</summary><div class="codes-mini" id="codes-expires"></div></details>
   </div>
 
   <div style="margin-top:2.5rem">
@@ -5119,6 +5147,68 @@ if(window.LANG === 'en'){
 renderCards('items',ITEMS,ITEMS_CATS,'item');
 renderCards('stickers',STICKERS,STICKERS_CATS,'stickers');
 renderCards('beequip',BEEQUIP,BEEQUIP_CATS,'beequip');
+
+/* ---------- Codes actifs (accueil) ----------
+   Liste à jour dans Supabase (table site_codes, modifiable depuis le dashboard).
+   Si Supabase ne répond pas, on affiche la copie ci-dessous (vérifiée le 04/12/2026). */
+const CODES_SECOURS = [
+  ["FOURtunate","Évènement Honeyday, Marshmallow Bee, 4 Strawberries, 4 Sunflower Seeds, 4 Blueberries, 4 Pineapples, 4 Micro-Converters, 4 Field Dice, 4 Gumdrops, 4 Jelly Beans, 4 Stingers","Honeyday Event, Marshmallow Bee, 4 Strawberries, 4 Sunflower Seeds, 4 Blueberries, 4 Pineapples, 4 Micro-Converters, 4 Field Dice, 4 Gumdrops, 4 Jelly Beans, 4 Stingers",1,"2026-02-20"],
+  ["ThreeBeeVee","Marshmallow Bee, Loaded Dice, buff code du Mountain Top Field, Mountain Top Field Boost ×3, Mountain Top Field Winds ×13","Marshmallow Bee, Loaded Dice, Mountain Top Field code buff, Mountain Top Field Boost x3, Mountain Top Field Winds x13",0,"2026-01-05"],
+  ["15MMembers","Red Balloon, Marshmallow Bee, 15 Strawberries, 15 Blueberries, 15 Sunflower Seeds, 15 Pineapples, 15 Bitterberries, 15 Gumdrops, Boost ×4 et Winds ×15 des champs Bamboo, Rose et Coconut","Red Balloon, Marshmallow Bee, 15 Strawberries, 15 Blueberries, 15 Sunflower Seeds, 15 Pineapples, 15 Bitterberries, 15 Gumdrops, Bamboo, Rose & Coconut Field Boost x4 and Winds x15",1,"2024-03-13"],
+  ["BeesBuzz123","1 Cloud Vial, 5 Bitterberries, 10 Gumdrops","1 Cloud Vial, 5 Bitterberries, 10 Gumdrops",0,"2019-09-26"],
+  ["GumdropsForScience","15 Gumdrops","15 Gumdrops",1,"2018-12-19"],
+  ["ClubBean","1 Magic Bean, Pineapple Patch Boost ×2","1 Magic Bean, Pineapple Patch Boost x2",1,"2018-11-28"],
+  ["Connoisseur","5 Tickets","5 Tickets",0,"2018-05-18"],
+  ["Crawlers","5 Tickets","5 Tickets",0,"2018-05-18"],
+  ["Roof","5 Tickets","5 Tickets",0,"2018-05-18"],
+  ["Bopmaster","5 Tickets","5 Tickets",0,"2018-05-18"],
+  ["Wax","5 Tickets, 5 000 miel","5 Tickets, 5,000 Honey",0,"2018-05-18"],
+  ["Nectar","5 000 miel","5,000 Honey",0,"2018-05-18"],
+  ["38217","5 Tickets","5 Tickets",0,"2018-05-18"],
+].map(([code, recompenses, recompenses_en, club, ajoute]) => ({ code, recompenses, recompenses_en, club: !!club, ajoute, actif: true }));
+const CODES_SECOURS_DATE = "2026-12-04";
+
+function dateCodes(d){
+  if(!d) return '';
+  const x = new Date(d + (String(d).length === 10 ? 'T12:00:00' : ''));
+  return isNaN(x) ? '' : x.toLocaleDateString(window.LANG === 'en' ? 'en-GB' : 'fr-FR', { day:'numeric', month:'long', year:'numeric' });
+}
+function afficherCodes(liste, majLe){
+  const zone = document.getElementById('codes-liste'); if(!zone) return;
+  const actifs = liste.filter(c => c.actif).sort((a, b) => String(b.ajoute || '').localeCompare(String(a.ajoute || '')));
+  const expires = liste.filter(c => !c.actif);
+  zone.innerHTML = actifs.map(c => `<button type="button" class="code-c" data-code="${esc(c.code)}" title="${LG('Copier le code','Copy the code')}">
+      <span class="code-nom">${esc(c.code)}${c.club ? '<i>Club</i>' : ''}<span class="code-copie">${LG('Copier','Copy')}</span></span>
+      <span class="code-rec">${esc(LG(c.recompenses, c.recompenses_en || c.recompenses))}</span>
+      ${c.ajoute ? `<span class="code-or">${LG('Ajouté le','Added')} ${esc(dateCodes(c.ajoute))}</span>` : ''}</button>`).join('')
+    || `<p class="hint">${LG('Aucun code actif pour le moment.','No active code right now.')}</p>`;
+  const bloc = document.getElementById('codes-expires-bloc');
+  if(bloc){ bloc.hidden = !expires.length; document.getElementById('codes-expires').innerHTML = expires.map(c => `<span>${esc(c.code)}</span>`).join(''); }
+  const maj = document.getElementById('codes-maj');
+  if(maj) maj.textContent = majLe ? LG('Liste vérifiée le ', 'List checked on ') + dateCodes(majLe) : '';
+}
+async function chargerCodes(){
+  afficherCodes(CODES_SECOURS, CODES_SECOURS_DATE);
+  const cfg = window.NUAGE_CONFIG;
+  if(!cfg || !cfg.url || !cfg.cle) return;
+  try{
+    const r = await fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/site_codes?select=*', { headers: { apikey: cfg.cle, Authorization: 'Bearer ' + cfg.cle } });
+    if(!r.ok) return;
+    const l = await r.json();
+    if(!Array.isArray(l) || !l.length) return;
+    const maj = l.map(c => c.maj).filter(Boolean).sort().pop();
+    afficherCodes(l, maj ? maj.slice(0, 10) : null);
+  }catch(e){ /* Supabase injoignable : on garde la copie du site */ }
+}
+document.getElementById('codes-liste')?.addEventListener('click', async e => {
+  const b = e.target.closest('.code-c'); if(!b) return;
+  const code = b.dataset.code;
+  try{ await navigator.clipboard.writeText(code); }
+  catch(err){ const t = document.createElement('textarea'); t.value = code; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(x){} t.remove(); }
+  b.classList.add('copie'); b.querySelector('.code-copie').textContent = LG('Copié ✓','Copied ✓');
+  setTimeout(() => { b.classList.remove('copie'); b.querySelector('.code-copie').textContent = LG('Copier','Copy'); }, 1600);
+});
+window.addEventListener('load', chargerCodes);
 
 /* ---------- Encyclopédie des abeilles ---------- */
 const OBTENTION_RARETE = {

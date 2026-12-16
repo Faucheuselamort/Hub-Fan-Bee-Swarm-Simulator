@@ -4165,4 +4165,10 @@ LANGUES.en.TXT = {
   "Abeille, capacité ou bonus…": "Bee, ability or bonus…",
   "Stats de base au niveau 1, sans gifted (wiki Bee Swarm Simulator). Capacités et bonus gifted : BSSMeta, recoupés avec le wiki.": "Base stats at level 1, not gifted (Bee Swarm Simulator wiki). Abilities and gifted bonuses: BSSMeta, cross-checked with the wiki.",
   "Les 46 abeilles : stats, capacités, bonus gifted et comment les obtenir.": "All 46 bees: stats, abilities, gifted bonus and how to get them.",
+  /* Codes actifs */
+  "À récupérer en jeu": "Redeem in game",
+  "🎁 Codes actifs": "🎁 Active codes",
+  "Clique un code pour le copier, puis colle-le en jeu dans le menu des réglages (⚙️ Settings), case des codes. Les majuscules ne comptent pas. Les codes marqués": "Click a code to copy it, then paste it in game in the Settings menu (⚙️), in the codes box. Capitalisation doesn't matter. Codes marked",
+  "demandent d'être membre du groupe Roblox Bee Swarm Simulator Club.": "require joining the Bee Swarm Simulator Club Roblox group.",
+  "Codes expirés": "Expired codes",
 };

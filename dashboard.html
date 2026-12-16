@@ -393,6 +393,7 @@ const SECTIONS = [
   { id: 'economie', ico: '💰', nom: 'Économie & boutique', groupe: 'Modules', actif: c => c.economie.actif },
   { id: 'giveaways', ico: '🎉', nom: 'Giveaways & sondages', groupe: 'Modules' },
   { id: 'rdp', ico: '🖥️', nom: 'Accès Hive & Tools RDP', groupe: 'Site', global: true },
+  { id: 'codes', ico: '🎁', nom: 'Codes du jeu', groupe: 'Site', global: true },
 ];
 
 function rendreNav() {
@@ -900,8 +901,61 @@ function dureeMs(t) {
   s.replace(/(\d+(?:[.,]\d+)?)\s*(s|m|min|h|j|d|sem|w)/g, (_, n, u) => { ok = true; n = parseFloat(n.replace(',', '.')); total += n * ({ s: 1e3, m: 6e4, min: 6e4, h: 36e5, j: 864e5, d: 864e5, sem: 6048e5, w: 6048e5 })[u]; });
   return ok ? total : null;
 }
+/* ---------- Codes du jeu (page d'accueil du site) : table site_codes ---------- */
+const CODES_DEMO = [
+  { code: 'FOURtunate', recompenses: 'Marshmallow Bee, 4 Strawberries, 4 Field Dice…', recompenses_en: 'Marshmallow Bee, 4 Strawberries, 4 Field Dice…', club: true, ajoute: '2026-02-20', actif: true },
+  { code: 'Wax', recompenses: '5 Tickets, 5 000 miel', recompenses_en: '5 Tickets, 5,000 Honey', club: false, ajoute: '2018-05-18', actif: true },
+  { code: 'Summersmas', recompenses: '', recompenses_en: '', club: false, ajoute: '2024-07-27', actif: false },
+];
+async function lireCodes() {
+  if (DEMO) return CODES_DEMO.slice();
+  const { data, error } = await E.sb.from('site_codes').select('*').order('actif', { ascending: false }).order('ajoute', { ascending: false });
+  if (error) throw error; return data || [];
+}
+RENDUS.codes = async () => {
+  const l = await lireCodes();
+  const ligne = (c, nouveau) => `<div class="item-ed" style="grid-template-columns:1fr" data-code-ligne="${esc(c.code || '')}">
+      <div class="grille" style="grid-template-columns:minmax(150px,1fr) 160px auto auto;align-items:end">
+        <div class="champ"><label>Code</label><input class="saisie" data-c="code" value="${esc(c.code || '')}" ${nouveau ? '' : 'readonly'} placeholder="Ex. BeesBuzz123" maxlength="60"></div>
+        <div class="champ"><label>Ajouté le</label><input class="saisie" type="date" data-c="ajoute" value="${esc(c.ajoute || '')}"></div>
+        <label class="case"><input type="checkbox" data-c="club" ${c.club ? 'checked' : ''}>Club</label>
+        <label class="case"><input type="checkbox" data-c="actif" ${c.actif !== false ? 'checked' : ''}>Actif</label></div>
+      <div class="grille"><div class="champ"><label>Récompenses (français)</label><input class="saisie" data-c="recompenses" value="${esc(c.recompenses || '')}" maxlength="600"></div>
+        <div class="champ"><label>Récompenses (anglais)</label><input class="saisie" data-c="recompenses_en" value="${esc(c.recompenses_en || '')}" maxlength="600"></div></div>
+      <div class="champ"><label>D'où vient le code (facultatif)</label><input class="saisie" data-c="origine" value="${esc(c.origine || '')}" maxlength="200"></div>
+      <div class="rangee-actions" style="margin-top:.2rem"><button class="btn prim petit" data-action="code-sauver">${nouveau ? 'Ajouter le code' : 'Enregistrer'}</button>
+        ${nouveau ? '' : '<button class="btn petit dang" data-action="code-suppr">Supprimer</button>'}</div></div>`;
+  const actifs = l.filter(c => c.actif !== false), expires = l.filter(c => c.actif === false);
+  return entete('Codes du jeu', "La liste affichée sur l'accueil du site. Un changement ici apparaît tout de suite sur le site (sans pull request). Décoche « Actif » quand un code expire : il passe dans les codes expirés.") +
+    `<div class="carte"><h3>Nouveau code</h3><div class="liste-ed" style="margin-top:.6rem">${ligne({ actif: true, ajoute: new Date().toISOString().slice(0, 10) }, true)}</div></div>
+     <div class="carte"><h3>Codes actifs <span class="aide">${actifs.length}</span></h3><div class="liste-ed" style="margin-top:.6rem">${actifs.map(c => ligne(c)).join('') || '<div class="vide">Aucun code actif.</div>'}</div></div>
+     <div class="carte"><h3>Codes expirés <span class="aide">${expires.length}</span></h3><div class="liste-ed" style="margin-top:.6rem">${expires.map(c => ligne(c)).join('') || '<div class="vide">Aucun.</div>'}</div></div>`;
+};
+async function agirCodes(action, b) {
+  const bloc = b.closest('[data-code-ligne]'); if (!bloc) return;
+  const v = k => { const el = bloc.querySelector(`[data-c="${k}"]`); return el.type === 'checkbox' ? el.checked : el.value.trim(); };
+  try {
+    if (action === 'code-sauver') {
+      const ligne = { code: v('code'), recompenses: v('recompenses'), recompenses_en: v('recompenses_en'), club: v('club'), actif: v('actif'), origine: v('origine') || null, ajoute: v('ajoute') || null, maj: new Date().toISOString() };
+      if (!ligne.code) return toast('Écris le code.', true);
+      if (!ligne.recompenses && ligne.actif) return toast('Écris les récompenses.', true);
+      if (DEMO) { const i = CODES_DEMO.findIndex(c => c.code === ligne.code); if (i >= 0) CODES_DEMO[i] = ligne; else CODES_DEMO.unshift(ligne); }
+      else { const { error } = await E.sb.from('site_codes').upsert(ligne); if (error) throw error; }
+      toast(`✅ Code ${ligne.code} enregistré : il est déjà sur le site`);
+    } else if (action === 'code-suppr') {
+      const code = bloc.dataset.codeLigne;
+      if (!confirm(`Supprimer le code ${code} ? (pour un code expiré, décocher « Actif » suffit)`)) return;
+      if (DEMO) CODES_DEMO.splice(CODES_DEMO.findIndex(c => c.code === code), 1);
+      else { const { error } = await E.sb.from('site_codes').delete().eq('code', code); if (error) throw error; }
+      toast(`Code ${code} supprimé`);
+    }
+    afficher();
+  } catch (e) { toast('Impossible : ' + e.message, true); }
+}
+
 async function agir(action, b) {
   if (String(action).startsWith('rdp-')) return agirRdp(action, b);
+  if (String(action).startsWith('code-')) return agirCodes(action, b);
   const c = E.cfg;
   switch (action) {
     case 'ia-ajouter': { const id = $('#ia-ajout').value; if (!id) return; c.ia.salons = { ...c.ia.salons, [id]: { mode: 'questions' } }; break; }
