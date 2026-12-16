@@ -2732,8 +2732,8 @@ async function remplirOngletRdp(){
       ? '<div class="cm-note"><b>Versions précédentes</b><br>' + versions.slice(1, 6).map(v =>
           '<a href="#" data-rdp="' + esc(v.name) + '">' + esc(v.name) + '</a>').join('<br>') + '</div>'
       : '') +
-    '<div class="cm-avert"><b>À savoir avant d\u2019installer :</b> le logiciel utilise RDP Wrapper ' +
-      'pour ouvrir plusieurs sessions. Windows Defender peut le signaler, et ça va à l\u2019encontre ' +
+    '<div class="cm-avert"><b>À savoir avant d\u2019installer :</b> le logiciel utilise TermWrap ' +
+      'pour ouvrir plusieurs sessions sur le même PC. Windows Defender peut le signaler, et ça va à l\u2019encontre ' +
       'de la licence de Windows. Ne partage pas le fichier : le lien est personnel et expire au bout de 2 minutes.</div>' +
     '<div class="cm-err" id="cm-rdp-err"></div>';
   pan.querySelectorAll('[data-rdp]').forEach(el => el.addEventListener('click', async e => {
