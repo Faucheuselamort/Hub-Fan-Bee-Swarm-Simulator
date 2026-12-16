@@ -1,11 +1,9 @@
 /* ============================================================
    ABEILLES-FICHES.JS — fiche de chaque abeille (encyclopédie)
    ------------------------------------------------------------
-   Stats de base (niveau 1, non gifted) : wiki Bee Swarm Simulator,
-   page « Bees » (état de la mise à jour du 26/12/2022).
-   Capacités, passifs et bonus gifted : base de données BSSMeta,
-   recoupée avec le wiki. Obtention des abeilles d'événement : wiki
-   (Ticket Tent, Bear Bee, Stinger) et guides recoupés.
+   Sources : wiki Bee Swarm Simulator (Fandom) et Ruche & Outils.
+   Stats de base au niveau 1, non gifted (page « Bees » du wiki,
+   état de la mise à jour du 26/12/2022).
    recolte = pollen par intervalle, conversion = miel par intervalle.
    ============================================================ */
 window.ABEILLES_FICHES = {
