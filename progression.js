@@ -7,8 +7,7 @@
      • Routine     : ce qui revient chaque jour, à cocher (remis à zéro
                      chaque jour) — pas de minuteur, juste un pense-bête
    Sauvegarde : ce navigateur + le compte du site (emplacement « progression »).
-   Sources : wiki Bee Swarm Simulator (ours, boss, distributeurs), doc de
-   Natro Macro (distributeurs), BSSMeta (ours non détaillés par le wiki).
+   Sources : wiki Bee Swarm Simulator (Fandom) et Ruche & Outils.
    ============================================================ */
 (function(){
   const L = (fr, en) => window.LANG === 'en' ? en : fr;
@@ -17,67 +16,67 @@
   /* ---------- quêtes des ours ---------- */
   /* chaines : [id, nom, nombre de quêtes] ; total null = quêtes sans fin */
   const OURS = [
-    { nom:"Black Bear", abeilles:0, src:"wiki",
+    { nom:"Black Bear", abeilles:0, src:"wiki Bee Swarm Simulator (Fandom)",
       ou:["Entre le Red Cannon et le Special Sprout Summoner, près de la Ticket Tent et du Sunflower Field.","Between the Red Cannon and the Special Sprout Summoner, near the Ticket Tent and Sunflower Field."],
       quoi:["Surtout du pollen (par couleur, par champ ou au total), puis des friandises, des Stingers ou des Bubbles.","Mostly pollen (by colour, by field or in total), later treats, Stingers or Bubbles."],
       gains:["Silver, Gold, Diamond et Mythic Eggs, Royal Jelly, Tickets, Star Jelly. Après la dernière chaîne : une quête répétable par heure.","Silver, Gold, Diamond and Mythic Eggs, Royal Jelly, Tickets, Star Jelly. After the last chain: one repeatable quest per hour."],
       chaines:[["bb-silver","Silver Egg",6],["bb-gold","Gold Egg",9],["bb-diamond","Diamond Egg",20],["bb-star","Star Jelly",20],["bb-mythic","Mythic Egg",20]] },
-    { nom:"Mother Bear", abeilles:0, src:"wiki",
+    { nom:"Mother Bear", abeilles:0, src:"wiki Bee Swarm Simulator (Fandom)",
       ou:["Au bout du Sunflower Field, sous l'auvent rayé à côté du Treat Shop.","Far end of the Sunflower Field, under the striped awning next to the Treat Shop."],
       quoi:["Monter des abeilles à un niveau, donner des friandises (Sunflower Seeds, Strawberries, Blueberries, Pineapples), utiliser une Royal Jelly.","Level bees up, feed treats (Sunflower Seeds, Strawberries, Blueberries, Pineapples), use a Royal Jelly."],
       gains:["Royal Jelly à la plupart des quêtes, Star Egg (« Seven To Seven »), Star Treat (« The Family Final »).","Royal Jelly on most quests, Star Egg (“Seven To Seven”), Star Treat (“The Family Final”)."],
       chaines:[["mother","Questline",14]] },
-    { nom:"Brown Bear", abeilles:0, src:"wiki",
+    { nom:"Brown Bear", abeilles:0, src:"wiki Bee Swarm Simulator (Fandom)",
       ou:["Derrière le Clover Field, à côté du Wealth Clock.","Behind the Clover Field, next to the Wealth Clock."],
       quoi:["Récolter du pollen dans 1 à 4 champs au hasard, parfois d'une couleur précise. Une nouvelle quête chaque heure.","Collect pollen in 1 to 4 random fields, sometimes of a set colour. A new quest every hour."],
       gains:["Un ticket, une Royal Jelly et du miel à chaque quête. Mythic Egg à la 100ᵉ, Brown Cub à la 300ᵉ.","A ticket, a Royal Jelly and honey every quest. Mythic Egg at the 100th, Brown Cub at the 300th."],
       chaines:[["brown","Quêtes faites",null]] },
-    { nom:"Panda Bear", abeilles:5, src:"BSSMeta",
+    { nom:"Panda Bear", abeilles:5, src:"Ruche & Outils",
       ou:["Près du Bamboo Field.","Near the Bamboo Field."],
       quoi:["Quêtes des fourmis (Ant Challenge) et quête de la Red Drive.","Ant (Ant Challenge) quests and the Red Drive quest."],
       gains:["Œufs, Star Treat, et la Red Drive pour réparer Robo Bear.","Eggs, Star Treat, and the Red Drive to repair Robo Bear."],
       chaines:[["panda","Quêtes",null]] },
-    { nom:"Science Bear", abeilles:10, src:"wiki",
+    { nom:"Science Bear", abeilles:10, src:"wiki Bee Swarm Simulator (Fandom)",
       ou:["À côté du Yellow Cannon, sous l'arrivée du Red Teleporter (entre l'Instant Converter et le Magic Bean Shop).","Next to the Yellow Cannon, under the Red Teleporter exit (between the Instant Converter and the Magic Bean Shop)."],
       quoi:["Battre des monstres, découvrir des types d'abeilles, pollen, Goo, tokens, badges ; plus tard crafts, Blender et Fireflies.","Defeat mobs, discover bee types, pollen, Goo, tokens, badges; later crafting, the Blender and Fireflies."],
       gains:["Science Enhancement (bonus de miel), Tickets, Translators (quêtes 21, 26 et 31). Quêtes des Drives à part.","Science Enhancement (honey bonus), Tickets, Translators (quests 21, 26 and 31). Drive quests are separate."],
       chaines:[["science","Quêtes principales",31]] },
-    { nom:"Dapper Bear", abeilles:10, src:"wiki",
+    { nom:"Dapper Bear", abeilles:10, src:"wiki Bee Swarm Simulator (Fandom)",
       ou:["Dans sa boutique près du Stump Field : il faut les Hiking Boots et le Propeller Hat (ou mieux) pour entrer.","In his shop by the Stump Field: you need the Hiking Boots and Propeller Hat (or better) to get in."],
       quoi:["Nectar, tokens de planters, miel, pollen, objets fabriqués, Puffshrooms.","Nectar, planter tokens, honey, pollen, crafted items, Puffshrooms."],
       gains:["Places de Beequip Case, Ticket Planters, Diamond et Mythic Eggs, Blue Drive (après la Red Drive de Panda Bear).","Beequip Case slots, Ticket Planters, Diamond and Mythic Eggs, the Blue Drive (after Panda Bear's Red Drive)."],
       chaines:[["dapper","Quêtes",16]] },
-    { nom:"Honey Bee", abeilles:15, src:"wiki",
+    { nom:"Honey Bee", abeilles:15, src:"wiki Bee Swarm Simulator (Fandom)",
       ou:["Sur le rocher près du Pine Tree Forest, à droite du Sticker Stack.","On the rock near the Pine Tree Forest, right of the Sticker Stack."],
       quoi:["Une quête répétable : ramasser des Honey Tokens.","One repeatable quest: collect Honey Tokens."],
       gains:["Conversion Boost ×2 pendant 30 min, un objet en plus, et une Star Jelly toutes les 10 quêtes.","x2 Conversion Boost for 30 min, a bonus item, and a Star Jelly every 10th quest."],
       chaines:[["honeybee","Quêtes faites",null]] },
-    { nom:"Polar Bear", abeilles:15, src:"BSSMeta",
+    { nom:"Polar Bear", abeilles:15, src:"Ruche & Outils",
       ou:["Au-dessus du Cactus Field.","Above the Cactus Field."],
       quoi:["Des demandes répétables.","Repeatable requests."],
       gains:["Polar Power (plus d'énergie pour les abeilles).","Polar Power (more bee energy)."],
       chaines:[["polar","Quêtes faites",null]] },
-    { nom:"Robo Bear", abeilles:15, src:"wiki",
+    { nom:"Robo Bear", abeilles:15, src:"wiki Bee Swarm Simulator (Fandom)",
       ou:["Entre le Red HQ et la Badge Bearer's Guild, derrière le Rose Field.","Between the Red HQ and the Badge Bearer's Guild, behind the Rose Field."],
       quoi:["Le réparer avec les 4 Drives (rouge, blanc, bleu, glitched), puis le Robo Bear Challenge (1 Robo Pass par partie).","Repair him with the 4 Drives (red, white, blue, glitched), then the Robo Bear Challenge (1 Robo Pass per run)."],
       gains:["Ouvre le Robo Bear Challenge.","Opens the Robo Bear Challenge."],
       chaines:[["robo","Réparé (4 Drives)",1]] },
-    { nom:"Spirit Bear", abeilles:35, src:"BSSMeta",
+    { nom:"Spirit Bear", abeilles:35, src:"Ruche & Outils",
       ou:["Près du Coconut Field et du Pepper Patch.","Near the Coconut Field and Pepper Patch."],
       quoi:["Quêtes des Spirit Petals et du Wind Shrine.","Spirit Petal and Wind Shrine quests."],
       gains:["Spirit Petals (pour le Wind Shrine et la Windy Bee).","Spirit Petals (for the Wind Shrine and the Windy Bee)."],
       chaines:[["spirit","Quêtes",null]] },
-    { nom:"Gifted Bucko Bee", abeilles:15, src:"BSSMeta + site",
+    { nom:"Gifted Bucko Bee", abeilles:15, src:"Ruche & Outils",
       ou:["Blue HQ.","Blue HQ."],
       quoi:["Quêtes bleues répétables (il faut un Translator et des abeilles bleues).","Repeatable blue quests (needs a Translator and blue bees)."],
       gains:["Débloque des crafts bleus : Hydroponic Planter à 150 quêtes, Tide Popper à 250.","Unlocks blue crafts: Hydroponic Planter at 150 quests, Tide Popper at 250."],
       chaines:[["bucko","Quêtes faites",null]] },
-    { nom:"Gifted Riley Bee", abeilles:15, src:"BSSMeta + site",
+    { nom:"Gifted Riley Bee", abeilles:15, src:"Ruche & Outils",
       ou:["Red HQ.","Red HQ."],
       quoi:["Quêtes rouges répétables (il faut un Translator et des abeilles rouges).","Repeatable red quests (needs a Translator and red bees)."],
       gains:["Débloque des crafts rouges : Heat-Treated Planter à 150 quêtes, Dark Scythe à 250.","Unlocks red crafts: Heat-Treated Planter at 150 quests, Dark Scythe at 250."],
       chaines:[["riley","Quêtes faites",null]] },
-    { nom:"Onett", abeilles:30, src:"BSSMeta",
+    { nom:"Onett", abeilles:30, src:"Ruche & Outils",
       ou:["Derrière la Bear Gate.","Past the Bear Gate."],
       quoi:["Star Journey (quêtes de fin de jeu).","Star Journey (end-game quests)."],
       gains:["Star Treat.","Star Treat."],
@@ -181,7 +180,7 @@
         const v = +P.quetes[id] || 0;
         return `<label class="pg-ch"><span>${E(nom === 'Quêtes faites' ? L('Quêtes faites','Quests done') : nom === 'Quêtes' ? L('Quêtes','Quests') : nom === 'Quêtes principales' ? L('Quêtes principales','Main quests') : nom === 'Réparé (4 Drives)' ? L('Réparé (4 Drives)','Repaired (4 Drives)') : nom)}</span>
           <input type="number" min="0" ${tot ? `max="${tot}"` : ''} value="${v}" data-pg="quetes" data-id="${id}" aria-label="${E(o.nom + ' ' + nom)}">${tot ? `<small>/ ${tot}</small>` : ''}</label>`; }).join('')}</div>
-      <p class="pg-src">${L('Source','Source')} : ${E(o.src)}</p></article>`).join('')}</div>`;
+      <p class="pg-src">${L('Source : ','Source: ')}${E(/^wiki/.test(o.src) ? L(o.src, 'Bee Swarm Simulator wiki (Fandom)') : o.src)}</p></article>`).join('')}</div>`;
   }
 
   function rendreRoutine(){
@@ -192,7 +191,7 @@
       ${ROUTINE.map(([fr, en, l]) => `<h4 class="pg-h">${E(L(fr, en))}</h4><div class="pg-routine">${l.map(([id, nom, cd, dfr, den]) =>
         `<label class="pg-r ${r[id] ? 'ok' : ''}"><input type="checkbox" data-pg="routine" data-id="${id}" ${r[id] ? 'checked' : ''}>
           <span class="pg-r-nom">${E(Array.isArray(nom) ? L(...nom) : nom)}</span><span class="pg-r-cd">${L('toutes les','every')} ${E(window.LANG === 'en' ? cd.replace('jours','days') : cd)}</span><span class="pg-r-d">${E(L(dfr, den))}</span></label>`).join('')}</div>`).join('')}
-      <p class="pg-src">${L('Sources : wiki Bee Swarm Simulator (boss, Field Booster, Coconut Dispenser, Free Royal Jelly, Glue, Robo Pass) et documentation de Natro Macro (distributeurs).','Sources: Bee Swarm Simulator wiki (bosses, Field Booster, Coconut Dispenser, Free Royal Jelly, Glue, Robo Pass) and the Natro Macro documentation (dispensers).')}</p>`;
+      <p class="pg-src">${L('Sources : wiki Bee Swarm Simulator (Fandom) et Ruche & Outils.','Sources: Bee Swarm Simulator wiki (Fandom) and Ruche & Outils.')}</p>`;
   }
 
   /* ---------- interactions ---------- */

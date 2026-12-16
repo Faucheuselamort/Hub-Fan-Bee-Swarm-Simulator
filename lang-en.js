@@ -4149,7 +4149,7 @@ LANGUES.en.TXT = {
   "Coche ceux que tu as découverts en jeu (gardé sur cet appareil).": "Tick the ones you discovered in game (saved on this device).",
   "Données de la": "Data from the",
   "version de test": "test version",
-  "montrée par les créateurs en décembre 2026, relevées par la communauté (Mixante, BSSMeta, hive-combos.netlify.app). Elles peuvent changer à la sortie officielle.": "shown by content creators in December 2026, collected by the community (Mixante, BSSMeta, hive-combos.netlify.app). It may change at the official release.",
+  "montrée par les créateurs en décembre 2026, relevées par Ruche & Outils. Elles peuvent changer à la sortie officielle.": "shown by content creators in December 2026, collected by Ruche & Outils. It may change at the official release.",
   "Combo, abeille ou effet…": "Combo, bee or effect…",
   "Nombre d'abeilles": "Number of bees",
   "Toutes les tailles": "All sizes",
@@ -4163,7 +4163,7 @@ LANGUES.en.TXT = {
   /* Encyclopédie des abeilles */
   "Les 46 abeilles du jeu : stats de base, capacités, bonus gifted, comment les obtenir, beequips compatibles et Hive Combos où elles servent. Clique une carte pour tout voir.": "All 46 bees in the game: base stats, abilities, gifted bonus, how to get them, compatible beequips and the Hive Combos they are part of. Click a card to see everything.",
   "Abeille, capacité ou bonus…": "Bee, ability or bonus…",
-  "Stats de base au niveau 1, sans gifted (wiki Bee Swarm Simulator). Capacités et bonus gifted : BSSMeta, recoupés avec le wiki.": "Base stats at level 1, not gifted (Bee Swarm Simulator wiki). Abilities and gifted bonuses: BSSMeta, cross-checked with the wiki.",
+  "Stats de base au niveau 1, sans gifted. Sources : wiki Bee Swarm Simulator (Fandom) et Ruche & Outils.": "Base stats at level 1, not gifted. Sources: Bee Swarm Simulator wiki (Fandom) and Ruche & Outils.",
   "Les 46 abeilles : stats, capacités, bonus gifted et comment les obtenir.": "All 46 bees: stats, abilities, gifted bonus and how to get them.",
   /* Codes actifs */
   "À récupérer en jeu": "Redeem in game",

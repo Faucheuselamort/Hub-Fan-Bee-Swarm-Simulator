@@ -1,8 +1,7 @@
 /* ============================================================
    COMBOS-RUCHE.JS — les 125 Hive Combos de Bee Swarm Simulator
    ------------------------------------------------------------
-   Données de la communauté (Mixante, BSSMeta, hive-combos.netlify.app),
-   relevées sur la version de TEST montrée par les créateurs en
+   Données relevées par Ruche & Outils sur la version de TEST montrée par les créateurs en
    décembre 2026 : elles peuvent changer à la sortie officielle.
 
    cases : [colonne, rangée, abeille, gifted]
