@@ -1265,6 +1265,14 @@ body.verrouille > *:not(#porte){display:none !important}
 .ab-puces{display:flex;flex-wrap:wrap;gap:.35rem}
 .ab-puces span{background:rgba(255,255,255,.05);border:1px solid var(--line-soft);border-radius:8px;padding:.25rem .55rem;font-size:.85rem}
 .ab-puces .lien{cursor:pointer;color:var(--vert)}
+.ab-puces .cap-n{display:inline-flex;align-items:center;gap:.35rem}
+.ab-puces .cap-n b{font-family:'Fredoka',system-ui,sans-serif;color:var(--vert);font-weight:700;font-variant-numeric:tabular-nums}
+.ab-puces .cap-n i{font-style:normal;font-size:.75rem;color:var(--muted)}
+.recap-btn{margin-top:.9rem}
+.an-combos li{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:.2rem .7rem;align-items:baseline}
+.an-combos li b{display:inline-flex;align-items:center;gap:.4rem}
+.an-combos li b::before{content:"";flex:0 0 auto;width:.6rem;height:.6rem;background:var(--cc);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+@media (max-width:560px){.an-combos li{grid-template-columns:1fr}}
 .ab-puces .lien:hover{border-color:var(--vert)}
 .hive-combos{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:25;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 /* Hive Combos : panneau sous la ruche */
@@ -7928,7 +7936,7 @@ function majAnalyse(){
   /* bonus gifted : une ligne par type d'abeille gifted */
   const gifts = new Map();
   ab.filter(x => x.c.gifted && x.f.gifted).forEach(x => gifts.set(x.b.nom, (gifts.get(x.b.nom) || 0) + 1));
-  const caps = [...new Set(ab.flatMap(x => x.f.capacites || []).map(c => c.replace(/\s*\(Gifted\)$/, '')))].sort();
+  const caps = capacitesRuche(ab);
   const raretes = ["Commun","Rare","Épique","Légendaire","Mythique","Événement"].map(r => [r, ab.filter(x => x.b.rarete === r).length]).filter(([, k]) => k);
   const nb = (v, d = 1) => v.toLocaleString(window.LANG === 'en' ? 'en-GB' : 'fr-FR', { maximumFractionDigits:d });
   el.innerHTML = `
@@ -7950,8 +7958,117 @@ function majAnalyse(){
     <h5>${LG('Bonus gifted de la ruche','Hive gifted bonuses')} <small>${gifts.size}</small></h5>
     ${gifts.size ? `<ul class="an-liste">${[...gifts].map(([nom, k]) => { const f = F[nom]; return `<li><b>${esc(nom)}${k > 1 ? ` ×${k}` : ''}</b> ${esc(LG(f.giftedFr, f.gifted))}</li>`; }).join('')}</ul>`
       : `<p class="hint" style="margin:.3rem 0 0">${LG('Aucune abeille gifted.','No gifted bee.')}</p>`}
-    <h5>${LG('Capacités présentes','Abilities in the hive')} <small>${caps.length}</small></h5>
-    <div class="ab-puces">${caps.map(c => `<span>${esc(c)}</span>`).join('') || '—'}</div>`;
+    <h5>${LG('Bonus des Hive Combos','Hive Combo bonuses')} <small>${combosActifs.length}</small></h5>
+    ${combosActifs.length ? `<ul class="an-liste an-combos">${combosActifs.map(a => `<li><b style="--cc:${esc(a.combo.couleur || '#8FE86B')}">${esc(a.combo.nom)}</b><span>${esc(effetCombo(a.combo)).replace(/\n/g, '<br>')}</span></li>`).join('')}</ul>`
+      : `<p class="hint" style="margin:.3rem 0 0">${LG('Aucun combo formé : place les abeilles d\'un combo côte à côte.','No combo formed: place a combo\'s bees next to each other.')}</p>`}
+    <h5>${LG('Capacités présentes','Abilities in the hive')} <small>${caps.length} · ${LG('nombre d\'abeilles qui font chaque token','number of bees making each token')}</small></h5>
+    <div class="ab-puces">${caps.map(c => `<span class="cap-n" title="${esc(c.sources.join(', '))}">${esc(c.nom)}<b>×${c.n}</b>${c.parBeequip ? `<i title="${esc(LG('dont ' + c.parBeequip + ' grâce à un beequip', c.parBeequip + ' from a beequip'))}">🎒${c.parBeequip}</i>` : ''}</span>`).join('') || '—'}</div>
+    <button class="btn btn-ghost btn-mini recap-btn" type="button" onclick="telechargerRecap()">💾 ${LG('Télécharger le récap','Download the summary')}</button>`;
+}
+
+/* ---------- Capacités de la ruche, avec le nombre d'abeilles qui font chaque token ----------
+   - « X (Gifted) » dans la fiche : seulement si l'abeille est gifted ;
+   - « X (Nom d'un beequip) » dans la fiche : seulement si l'abeille porte ce beequip ;
+   - un beequip posé qui peut donner une capacité (« … ability (Caustic Wax) ») est compté
+     comme s'il l'avait (on part du principe que la cire est passée) ;
+   - une abeille ne compte qu'une fois par capacité. */
+function capacitesDeBeequip(nom){
+  const bq = BEEQUIP.find(b => b.nom === nom); if(!bq) return [];
+  return [...String(bq.statsEn || '').matchAll(/([A-Z][\w+'\- ]*?) ability/g)].map(m => m[1].trim());
+}
+function capacitesRuche(ab){
+  const parCap = new Map();
+  const noter = (cap, x, viaBeequip) => {
+    const e = parCap.get(cap) || { nom:cap, n:0, parBeequip:0, detail:new Map() };
+    const cle = x.b.nom + (x.c.gifted ? ' (gifted)' : '') + (viaBeequip ? ' + ' + x.c.beequip : '');
+    e.n++; if(viaBeequip) e.parBeequip++;
+    e.detail.set(cle, (e.detail.get(cle) || 0) + 1);
+    parCap.set(cap, e);
+  };
+  ab.forEach(x => {
+    const vues = new Set();
+    (x.f.capacites || []).forEach(brut => {
+      const m = brut.match(/^(.*?)\s*\(([^)]+)\)$/);
+      let cap = brut, condition = null;
+      if(m){ cap = m[1]; condition = m[2]; }
+      if(condition === 'Gifted' && !x.c.gifted) return;
+      if(condition && condition !== 'Gifted' && x.c.beequip !== condition) return;
+      cap.split(' / ').slice(0, 1).forEach(c => { if(!vues.has(c)){ vues.add(c); noter(c, x, condition && condition !== 'Gifted'); } });
+    });
+    if(x.c.beequip) capacitesDeBeequip(x.c.beequip).forEach(c => { if(!vues.has(c)){ vues.add(c); noter(c, x, true); } });
+  });
+  return [...parCap.values()].map(e => ({ ...e, sources:[...e.detail].map(([k, n]) => (n > 1 ? n + ' × ' : '') + k) }))
+    .sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom));
+}
+
+/* ---------- Récap de la ruche à enregistrer sur le PC (fichier texte) ---------- */
+function telechargerRecap(){
+  const cases = hive.filter(Boolean);
+  if(!cases.length) return alert(LG('Ta ruche est vide : place des abeilles avant de télécharger le récap.', 'Your hive is empty: place some bees before downloading the summary.'));
+  const F = window.ABEILLES_FICHES || {};
+  const ab = cases.map(c => ({ c, b:ABEILLES[c.bee], f:F[ABEILLES[c.bee].nom] || {} }));
+  const n = ab.length, L = [], trait = '─'.repeat(52);
+  const titre = t => { L.push('', t.toUpperCase(), trait); };
+  const date = new Date().toLocaleString(window.LANG === 'en' ? 'en-GB' : 'fr-FR', { dateStyle:'long', timeStyle:'short' });
+  L.push(LG('RÉCAP DE MA RUCHE · Bee Swarm Simulator', 'MY HIVE SUMMARY · Bee Swarm Simulator'),
+         LG('Fait avec Ruche & Outils, le ', 'Made with Hive & Tools, on ') + date);
+
+  titre(LG('En bref', 'At a glance'));
+  const moy = ab.reduce((s, x) => s + x.c.level, 0) / n;
+  L.push(LG('Abeilles : ', 'Bees: ') + n + ' / ' + HIVE_SIZE,
+         LG('Gifted : ', 'Gifted: ') + ab.filter(x => x.c.gifted).length,
+         LG('Niveau moyen : ', 'Average level: ') + moy.toFixed(1),
+         LG('Mutations : ', 'Mutations: ') + cases.filter(c => c.mutation).length,
+         LG('Beequips : ', 'Beequips: ') + cases.filter(c => c.beequip).length);
+
+  titre(LG('Abeilles', 'Bees'));
+  const groupes = new Map();
+  ab.forEach(x => { const g = groupes.get(x.b.nom) || []; g.push(x.c); groupes.set(x.b.nom, g); });
+  [...groupes].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).forEach(([nom, cs]) => {
+    const niv = [...new Set(cs.map(c => c.level))].sort((a, b) => a - b);
+    const g = cs.filter(c => c.gifted).length;
+    L.push(`${nom} ×${cs.length}` + (g ? ` (${g} gifted)` : '') + LG(' · niv. ', ' · lvl ') + (niv.length > 1 ? niv[0] + '–' + niv[niv.length - 1] : niv[0]));
+  });
+
+  const mut = cases.filter(c => c.mutation), bqs = cases.filter(c => c.beequip);
+  if(mut.length || bqs.length){
+    titre(LG('Mutations et beequips', 'Mutations and beequips'));
+    const compte = arr => { const m = new Map(); arr.forEach(k => m.set(k, (m.get(k) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); };
+    compte(mut.map(c => ABEILLES[c.bee].nom + ' : ' + c.mutation.nom)).forEach(([k, v]) => L.push((v > 1 ? v + ' × ' : '') + k));
+    compte(bqs.map(c => ABEILLES[c.bee].nom + ' : 🎒 ' + c.beequip)).forEach(([k, v]) => L.push((v > 1 ? v + ' × ' : '') + k));
+  }
+
+  titre(LG('Bonus des Hive Combos', 'Hive Combo bonuses') + ' (' + combosActifs.length + ')');
+  if(combosActifs.length) combosActifs.forEach(a => {
+    L.push('• ' + a.combo.nom + (a.combo.mutation ? ` [${a.combo.mutation}]` : '') + ' : ' + a.combo.cases.map(q => (q[3] ? 'Gifted ' : '') + q[2]).join(', '));
+    String(effetCombo(a.combo)).split('\n').forEach(t => L.push('    ' + t.replace(/^•\s*/, '- ')));
+  });
+  else L.push(LG('Aucun combo formé.', 'No combo formed.'));
+
+  const caps = capacitesRuche(ab);
+  titre(LG('Capacités (nombre d\'abeilles qui font le token)', 'Abilities (number of bees making the token)'));
+  if(caps.length){
+    const larg = Math.max(...caps.map(c => c.nom.length)) + 2;
+    caps.forEach(c => L.push(c.nom.padEnd(larg) + ('×' + c.n).padEnd(5) + ' ' + c.sources.join(', ')));
+    if(caps.some(c => c.parBeequip)) L.push('', LG('« + beequip » : capacité donnée par le beequip (on suppose que la cire est passée).',
+                                                   '"+ beequip": ability given by the beequip (assuming the wax was applied).'));
+  } else L.push('—');
+
+  const gifts = new Map();
+  ab.filter(x => x.c.gifted && x.f.gifted).forEach(x => gifts.set(x.b.nom, (gifts.get(x.b.nom) || 0) + 1));
+  titre(LG('Bonus gifted', 'Gifted bonuses'));
+  if(gifts.size) [...gifts].forEach(([nom, k]) => { const f = F[nom]; L.push(`${nom}${k > 1 ? ' ×' + k : ''} : ${LG(f.giftedFr, f.gifted)}`); });
+  else L.push(LG('Aucune abeille gifted.', 'No gifted bee.'));
+
+  titre(LG('Ouvrir cette ruche sur le site', 'Open this hive on the site'));
+  try{ L.push(location.href.split('#')[0] + '#ruche/' + encoderRuche(donneesRuche())); }catch(e){}
+
+  const blob = new Blob(['\ufeff' + L.join('\r\n') + '\r\n'], { type:'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = LG('recap-ruche', 'hive-summary') + '-' + new Date().toISOString().slice(0, 10) + '.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 /* poser tout un combo dans la ruche : la 1re abeille du combo va sur la case cliquée */
