@@ -2036,7 +2036,7 @@ button.fx-ing:hover{border-color:var(--vert)}
     </article>
     <article class="phare" onclick="ouvrirRubrique('outils','combos')" tabindex="0" role="link">
       <div class="phare-ico">🧩</div>
-      <div><h3>Hive Combos</h3><p>Les 125 combos, ceux que ta ruche peut former et ceux où il manque une abeille.</p></div>
+      <div><h3>Hive Combos</h3><p>Les 204 combos, ceux que ta ruche peut former et ceux où il manque une abeille.</p></div>
       <span class="phare-go" aria-hidden="true">›</span>
     </article>
     <article class="phare" onclick="ouvrirRubrique('outils','progression')" tabindex="0" role="link">
@@ -2398,11 +2398,11 @@ button.fx-ing:hover{border-color:var(--vert)}
           <p class="hint" style="margin-top:0">Un Hive Combo, c'est 3 à 6 abeilles précises placées côte à côte dans la bonne forme. Il donne un bonus à tout ton essaim tant qu'elles restent en place. La forme se met <b>n'importe où</b> dans la ruche mais <b>ne se tourne pas</b>, et une abeille ne compte que pour un seul combo.</p>
           <p class="hint" id="hc-ruche-note"></p>
         </div>
-        <div class="hc-prog"><div class="hint" style="margin:0">Découverts</div><b id="hc-vus">0</b> <span class="hint">/ 125</span>
+        <div class="hc-prog"><div class="hint" style="margin:0">Découverts</div><b id="hc-vus">0</b> <span class="hint">/ 204</span>
           <div class="hc-jauge"><i id="hc-barre"></i></div>
           <div class="hint" style="margin-top:.5rem">Coche ceux que tu as découverts en jeu (gardé sur cet appareil).</div></div>
       </div>
-      <div class="warn" style="margin-top:1rem"><span class="i">⚠️</span><div>Données de la <b>version de test</b> montrée par les créateurs en décembre 2026, relevées par Ruche & Outils. Elles peuvent changer à la sortie officielle.</div></div>
+      <div class="note" style="margin-top:1rem"><span class="i">🎄</span><div>Les <b>204 combos de la sortie officielle</b> (Beesmas, 25 décembre 2026), relevés par Ruche & Outils d'après le wiki Bee Swarm Simulator. Les quelques combos marqués « à confirmer » ont été modifiés juste avant la sortie : vérifie leur forme dans le menu du jeu.</div></div>
       <div class="hc-outils">
         <div class="search"><span>🔍</span><input type="text" id="hc-search" placeholder="Combo, abeille ou effet…" autocomplete="off"></div>
         <select id="hc-taille" aria-label="Nombre d'abeilles">
@@ -5972,7 +5972,7 @@ const CARTES = {
     { id:"niveau",      ico:"🐝", t:"Niveau d'abeilles",   d:"Coût en miel et en bond pour monter tes abeilles, bonus compris." },
     { id:"trade",       ico:"⚖️", t:"Trade équitable",     d:"Compare la valeur de deux lots de stickers." },
     { id:"builder",     ico:"🏠", t:"Build your Hive",     d:"Compose ta ruche, pose tes stickers et exporte l'image." },
-    { id:"combos",      ico:"🧩", t:"Hive Combos",         d:"Les 125 combos d'abeilles, ceux de ta ruche et ceux qu'il te manque." },
+    { id:"combos",      ico:"🧩", t:"Hive Combos",         d:"Les 204 combos d'abeilles, ceux de ta ruche et ceux qu'il te manque." },
     { id:"progression", ico:"🗺️", t:"Ma progression",      d:"Zones, quêtes des ours, équipement, abeilles découvertes et routine du jour." },
   ],
 };
@@ -7824,7 +7824,8 @@ function placementsCombo(c){                      // toutes les positions possib
 }
 
 /* mutations des combos → mutations du site (« Convert Rate » = Convert Amount en jeu) */
-const MUT_COMBO = { "Convert Rate":"convert", "Attack":"attack", "Ability Rate":"ability", "Gather Amount":"gather", "Critical Chance":"critical" };
+const MUT_COMBO = { "Convert Rate":"convert", "Convert Amount":"convert", "Attack":"attack", "Ability Rate":"ability", "Gather Amount":"gather",
+                    "Critical Chance":"critical", "Energy":"energy", "Movespeed":"movespeed", "Instant Conversion":"instant" };
 const mutationOk = (m, req) => !req || (!!m && m.nom.toLowerCase().includes(MUT_COMBO[req] || req.toLowerCase()));
 const mutationDuSite = req => MUTATIONS.find(m => m.nom.toLowerCase().includes(MUT_COMBO[req] || '§'));
 const nomMutation = req => { const m = mutationDuSite(req); return m ? m.nom.replace(/^[%+] /, '') : req; };
@@ -7910,7 +7911,7 @@ function majCombosRuche(){
   if(!el) return;
   if(!COMBOS.length){ el.innerHTML = ''; return; }
   el.innerHTML = `<div class="ca-tete"><h4>🧩 Hive Combos actifs <span class="ca-n">${combosActifs.length}</span></h4>
-      <button class="btn btn-ghost btn-mini" onclick="ouvrirRubrique('outils','combos')">${LG('Voir les 125 combos', 'See all 125 combos')}</button></div>` +
+      <button class="btn btn-ghost btn-mini" onclick="ouvrirRubrique('outils','combos')">${LG('Voir les 204 combos', 'See all 204 combos')}</button></div>` +
     (combosActifs.length
       ? combosActifs.map(({ combo }) => `<div class="ca-item" style="--cc:${combo.couleur}"><b>${esc(combo.nom)}</b><span>${esc(effetCombo(combo)).replace(/\n/g, '<br>')}</span></div>`).join('')
       : `<p class="hint" style="margin:0">${LG('Aucun combo pour l\'instant. Place 3 abeilles ou plus dans la bonne forme : la page Hive Combos te montre lesquelles.', 'No combo yet. Place 3 or more bees in the right shape: the Hive Combos page shows which ones.')}</p>`);
@@ -8165,6 +8166,7 @@ function renderCombosPage(){
     const tags = [c.cases.length + ' ' + LG('abeilles', 'bees')];
     if(c.cases.some(x => x[3])) tags.push('✨ Gifted');
     if(c.mutation) tags.push('🧬 ' + LG('Mutation', 'Mutation') + ' ' + nomMutation(c.mutation));
+    if(c.verifier) tags.push(LG('⚠️ À confirmer en jeu', '⚠️ To confirm in game'));
     return `<article class="hc-carte ${vu ? 'vu' : ''}" style="--cc:${c.couleur}">
       <div class="hc-haut">${formeHTML(c)}<div class="hc-titre"><h4>${esc(c.nom)}</h4>
         <div class="hc-tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></div></div>
